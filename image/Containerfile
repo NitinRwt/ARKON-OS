@@ -106,6 +106,12 @@ RUN systemctl enable gamemoded.service || true
 # Also ensure the gaming profile script is executable.
 RUN chmod +x /etc/profile.d/arkon-gaming.sh
 
+# Heroic Games Launcher — Epic / GOG / Amazon Games on Linux.
+# Epic has no native Linux client; Heroic is the standard open-source replacement.
+RUN dnf copr enable -y heroic-games-launcher/heroic && \
+    dnf install -y --skip-unavailable heroic-games-launcher && \
+    dnf clean all
+
 # ── Target: arkon (Mesa, no NVIDIA) ───────────────────────────────────────────
 
 FROM gaming AS arkon
