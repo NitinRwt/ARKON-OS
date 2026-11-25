@@ -20,3 +20,9 @@ export DXVK_ASYNC=1
 
 # CS2 / Source 2: prefer Vulkan over OpenGL.
 export VKD3D_FEATURE_LEVEL=12_1
+
+# ── Heroic / Wine / Epic Games ────────────────────────────────────────────────
+# Use DXVK for DirectX 9/10/11 → Vulkan translation in Wine games.
+export WINE_LARGE_ADDRESS_AWARE=1
+# Default Wine prefix location
+export WINEPREFIX="${HOME}/.wine"

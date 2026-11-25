@@ -108,8 +108,18 @@ RUN chmod +x /etc/profile.d/arkon-gaming.sh
 
 # Heroic Games Launcher — Epic / GOG / Amazon Games on Linux.
 # Epic has no native Linux client; Heroic is the standard open-source replacement.
+# Wine + 32-bit libs are required for Heroic to run Windows/Epic titles.
 RUN dnf copr enable -y heroic-games-launcher/heroic && \
-    dnf install -y --skip-unavailable heroic-games-launcher && \
+    dnf install -y --skip-unavailable \
+        heroic-games-launcher \
+        wine \
+        wine.i686 \
+        winetricks \
+        cabextract \
+        p7zip \
+        p7zip-plugins \
+        lutris \
+        && \
     dnf clean all
 
 # ── Target: arkon (Mesa, no NVIDIA) ───────────────────────────────────────────

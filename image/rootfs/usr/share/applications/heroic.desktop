@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Epic Games (Heroic)
+Comment=Play Epic Games, GOG, and Amazon Games on Linux
+Exec=heroic %U
+Icon=heroic
+Terminal=false
+Type=Application
+Categories=Game;
+MimeType=x-scheme-handler/heroic;
+StartupWMClass=heroic
