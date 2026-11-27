@@ -110,21 +110,22 @@ RUN chmod +x /etc/profile.d/arkon-gaming.sh
 # Epic has no native Linux client; Heroic is the standard open-source replacement.
 # Wine + 32-bit libs are required for Heroic to run Windows/Epic titles.
 #
-# dnf copr enable reads ID+VERSION_ID from os-release and constructs chroot name
-# "arkon-1.0-x86_64" which COPR has no record of. Fetch the Fedora 45 .repo file
-# directly instead — the URL is stable and independent of host distro identity.
-RUN curl -fsSL -o /etc/yum.repos.d/heroic-games-launcher-heroic.repo \
-        "https://copr.fedorainfracloud.org/coprs/heroic-games-launcher/heroic/repo/fedora-45/heroic-games-launcher-heroic-fedora-45.repo" && \
-    dnf install -y --skip-unavailable \
-        heroic-games-launcher \
+# COPR heroic-games-launcher/heroic has no fedora-45 chroot yet. Install Wine
+# and gaming deps from standard repos, then pull the Heroic RPM directly from
+# its GitHub releases — always available and distro-independent.
+RUN dnf install -y --skip-unavailable \
         wine \
         wine.i686 \
         winetricks \
         cabextract \
         p7zip \
         p7zip-plugins \
-        lutris \
-        && \
+        lutris && \
+    HEROIC_VER=$(curl -fsSL \
+        "https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest" | \
+        grep -m1 '"tag_name"' | sed 's/.*"v\([^"]*\)".*/\1/') && \
+    dnf install -y \
+        "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v${HEROIC_VER}/heroic-${HEROIC_VER}.x86_64.rpm" && \
     dnf clean all
 
 # ── Target: arkon (Mesa, no NVIDIA) ───────────────────────────────────────────
