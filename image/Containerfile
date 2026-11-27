@@ -22,6 +22,19 @@ FROM ${BASE_IMAGE} AS base
 
 ARG FEDORA_RELEASE
 
+# Prevent RPM %post scriptlets from corrupting the initramfs throughout the
+# entire multi-stage build. Packages like linux-firmware, plymouth, and
+# plymouth-plugin-script call "dracut --regenerate-all" in their post-install
+# hooks to embed themselves into the initrd. Inside a container there is no
+# live kernel, so dracut truncates the initramfs file. bootc-image-builder
+# then fails at the manifest step with "cpio: premature end of archive".
+# Replace /usr/bin/dracut with a no-op for the whole build; the real binary is
+# restored in the final arkon/arkon-nvidia stage before bootc container lint.
+RUN cp /usr/bin/dracut /usr/bin/dracut.real && \
+    printf '#!/bin/sh\necho "dracut: skipped in container build (no live kernel)" >&2\nexit 0\n' \
+        > /usr/bin/dracut && \
+    chmod +x /usr/bin/dracut
+
 # Install RPM Fusion via release packages — this is the standard method and
 # installs the .repo files and GPG keys in one step (D-007: allow-listed repos).
 RUN dnf install -y \
@@ -52,21 +65,10 @@ COPY image/rootfs/usr/lib/bootc/kargs.d/arkon-base.conf \
 FROM base AS desktop
 
 COPY image/packages/desktop.txt /tmp/packages-desktop.txt
-# Plymouth and other packages have %post scriptlets that call dracut to rebuild
-# the initramfs. In a container there is no live kernel, so dracut truncates the
-# initramfs — bootc-image-builder then fails at "lsinitrd" with
-# "cpio: premature end of archive". Replace /usr/bin/dracut with a no-op for the
-# duration of this dnf install so those scriptlets exit cleanly without touching
-# the initramfs, then restore the real binary.
-RUN mv /usr/bin/dracut /usr/bin/dracut.real && \
-    printf '#!/bin/sh\necho "dracut: skipped in container build (no live kernel)" >&2\nexit 0\n' \
-        > /usr/bin/dracut && \
-    chmod +x /usr/bin/dracut && \
-    dnf install -y --skip-unavailable \
-        $(grep -v '^#' /tmp/packages-desktop.txt | grep -v '^$') && \
-    mv /usr/bin/dracut.real /usr/bin/dracut && \
-    dnf clean all && \
-    rm -f /tmp/packages-desktop.txt
+RUN dnf install -y --skip-unavailable \
+    $(grep -v '^#' /tmp/packages-desktop.txt | grep -v '^$') \
+    && dnf clean all \
+    && rm -f /tmp/packages-desktop.txt
 
 # @kde-desktop-environment already enables plasmalogin.service (the F45 display
 # manager service) via its post-install scriptlet. No explicit enable needed.
@@ -175,6 +177,10 @@ LABEL org.arkonos.variant="arkon" \
       org.arkonos.build.timestamp="" \
       org.opencontainers.image.description="ARKON OS — Mesa variant"
 
+# Restore the real dracut binary (was replaced with a no-op at build start to
+# prevent RPM post-install hooks from corrupting the initramfs in the container).
+RUN mv /usr/bin/dracut.real /usr/bin/dracut
+
 # Verify the image is a valid bootc container before accepting it.
 RUN bootc container lint
 
@@ -212,5 +218,7 @@ LABEL org.arkonos.variant="arkon-nvidia" \
       org.arkonos.fedora="${FEDORA_RELEASE}" \
       org.arkonos.build.timestamp="" \
       org.opencontainers.image.description="ARKON OS — NVIDIA variant"
+
+RUN mv /usr/bin/dracut.real /usr/bin/dracut
 
 RUN bootc container lint
