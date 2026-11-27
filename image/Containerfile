@@ -109,7 +109,12 @@ RUN chmod +x /etc/profile.d/arkon-gaming.sh
 # Heroic Games Launcher — Epic / GOG / Amazon Games on Linux.
 # Epic has no native Linux client; Heroic is the standard open-source replacement.
 # Wine + 32-bit libs are required for Heroic to run Windows/Epic titles.
-RUN dnf copr enable -y heroic-games-launcher/heroic && \
+#
+# dnf copr enable reads ID+VERSION_ID from os-release and constructs chroot name
+# "arkon-1.0-x86_64" which COPR has no record of. Fetch the Fedora 45 .repo file
+# directly instead — the URL is stable and independent of host distro identity.
+RUN curl -fsSL -o /etc/yum.repos.d/heroic-games-launcher-heroic.repo \
+        "https://copr.fedorainfracloud.org/coprs/heroic-games-launcher/heroic/repo/fedora-45/heroic-games-launcher-heroic-fedora-45.repo" && \
     dnf install -y --skip-unavailable \
         heroic-games-launcher \
         wine \
