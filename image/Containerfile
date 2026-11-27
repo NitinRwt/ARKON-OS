@@ -52,10 +52,21 @@ COPY image/rootfs/usr/lib/bootc/kargs.d/arkon-base.conf \
 FROM base AS desktop
 
 COPY image/packages/desktop.txt /tmp/packages-desktop.txt
-RUN dnf install -y --skip-unavailable \
-    $(grep -v '^#' /tmp/packages-desktop.txt | grep -v '^$') \
-    && dnf clean all \
-    && rm -f /tmp/packages-desktop.txt
+# Plymouth and other packages have %post scriptlets that call dracut to rebuild
+# the initramfs. In a container there is no live kernel, so dracut truncates the
+# initramfs — bootc-image-builder then fails at "lsinitrd" with
+# "cpio: premature end of archive". Replace /usr/bin/dracut with a no-op for the
+# duration of this dnf install so those scriptlets exit cleanly without touching
+# the initramfs, then restore the real binary.
+RUN mv /usr/bin/dracut /usr/bin/dracut.real && \
+    printf '#!/bin/sh\necho "dracut: skipped in container build (no live kernel)" >&2\nexit 0\n' \
+        > /usr/bin/dracut && \
+    chmod +x /usr/bin/dracut && \
+    dnf install -y --skip-unavailable \
+        $(grep -v '^#' /tmp/packages-desktop.txt | grep -v '^$') && \
+    mv /usr/bin/dracut.real /usr/bin/dracut && \
+    dnf clean all && \
+    rm -f /tmp/packages-desktop.txt
 
 # @kde-desktop-environment already enables plasmalogin.service (the F45 display
 # manager service) via its post-install scriptlet. No explicit enable needed.
