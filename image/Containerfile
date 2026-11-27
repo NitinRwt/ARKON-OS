@@ -121,11 +121,12 @@ RUN dnf install -y --skip-unavailable \
         p7zip \
         p7zip-plugins \
         lutris && \
-    HEROIC_VER=$(curl -fsSL \
+    HEROIC_RPM=$(curl -sSL \
         "https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest" | \
-        grep -m1 '"tag_name"' | sed 's/.*"v\([^"]*\)".*/\1/') && \
-    dnf install -y \
-        "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v${HEROIC_VER}/heroic-${HEROIC_VER}.x86_64.rpm" && \
+        grep '"browser_download_url"' | grep '\.x86_64\.rpm"' | head -1 | \
+        sed 's/.*"\(https[^"]*\)".*/\1/') && \
+    echo "Installing Heroic from: ${HEROIC_RPM}" && \
+    dnf install -y "${HEROIC_RPM}" && \
     dnf clean all
 
 # ── Target: arkon (Mesa, no NVIDIA) ───────────────────────────────────────────
