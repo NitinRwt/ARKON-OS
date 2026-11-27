@@ -93,6 +93,10 @@ RUN rsvg-convert -w 320 -h 120 \
 
 FROM desktop AS gaming
 
+# Pass --build-arg GITHUB_TOKEN=$GITHUB_TOKEN to avoid GitHub API rate limits
+# (60 req/hour unauthenticated vs 5000 authenticated) when fetching Heroic RPM.
+ARG GITHUB_TOKEN=
+
 COPY image/packages/gaming.txt /tmp/packages-gaming.txt
 RUN dnf install -y --skip-unavailable \
     $(grep -v '^#' /tmp/packages-gaming.txt | grep -v '^$') \
@@ -110,9 +114,10 @@ RUN chmod +x /etc/profile.d/arkon-gaming.sh
 # Epic has no native Linux client; Heroic is the standard open-source replacement.
 # Wine + 32-bit libs are required for Heroic to run Windows/Epic titles.
 #
-# COPR heroic-games-launcher/heroic has no fedora-45 chroot yet. Install Wine
-# and gaming deps from standard repos, then pull the Heroic RPM directly from
-# its GitHub releases — always available and distro-independent.
+# COPR heroic-games-launcher/heroic has no fedora-45 chroot yet. Pull the Heroic
+# RPM from GitHub releases instead. python3 parses the API JSON reliably (grep/sed
+# returns empty on a rate-limit error response). Pass GITHUB_TOKEN build arg in CI
+# to stay well under the 60 req/hr unauthenticated limit.
 RUN dnf install -y --skip-unavailable \
         wine \
         wine.i686 \
@@ -121,10 +126,22 @@ RUN dnf install -y --skip-unavailable \
         p7zip \
         p7zip-plugins \
         lutris && \
-    HEROIC_RPM=$(curl -sSL \
-        "https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest" | \
-        grep '"browser_download_url"' | grep '\.x86_64\.rpm"' | head -1 | \
-        sed 's/.*"\(https[^"]*\)".*/\1/') && \
+    if [ -n "${GITHUB_TOKEN:-}" ]; then \
+        GH_RESP=$(curl -sSL \
+            -H "User-Agent: ARKON-OS-Build" \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            "https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest"); \
+    else \
+        GH_RESP=$(curl -sSL \
+            -H "User-Agent: ARKON-OS-Build" \
+            "https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest"); \
+    fi && \
+    HEROIC_RPM=$(printf '%s' "${GH_RESP}" | python3 -c "import sys,json;a=[x['browser_download_url'] for x in json.load(sys.stdin).get('assets',[]) if x['name'].endswith('.x86_64.rpm')];print(a[0] if a else '',end='')" 2>/dev/null || true) && \
+    test -n "${HEROIC_RPM}" || { \
+        echo 'ERROR: no Heroic RPM URL in GitHub API response (rate-limited?)' >&2; \
+        echo 'Fix: pass --build-arg GITHUB_TOKEN=$$GITHUB_TOKEN to podman build' >&2; \
+        exit 1; \
+    } && \
     echo "Installing Heroic from: ${HEROIC_RPM}" && \
     dnf install -y "${HEROIC_RPM}" && \
     dnf clean all

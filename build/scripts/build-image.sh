@@ -51,6 +51,7 @@ podman build \
     --target "${VARIANT}" \
     --tag "${IMAGE_TAG}" \
     --file "${CONTAINERFILE}" \
+    --build-arg "GITHUB_TOKEN=${GITHUB_TOKEN:-}" \
     --label "org.arkonos.build.timestamp=${TIMESTAMP}" \
     --label "org.arkonos.base.digest=${BASE_DIGEST}" \
     --no-cache \

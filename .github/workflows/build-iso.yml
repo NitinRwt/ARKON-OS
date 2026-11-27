@@ -32,9 +32,11 @@ jobs:
           sudo apt-get install -y podman qemu-utils
 
       - name: Build ARKON container image
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VARIANT="${{ github.event.inputs.variant || 'arkon' }}"
-          sudo bash build/scripts/build-image.sh "${VARIANT}"
+          sudo GITHUB_TOKEN="${GITHUB_TOKEN}" bash build/scripts/build-image.sh "${VARIANT}"
 
       - name: Build QCOW2 disk image
         run: |
