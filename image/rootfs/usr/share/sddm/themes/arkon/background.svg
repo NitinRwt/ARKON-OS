@@ -1,30 +1,135 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="50%" r="80%">
-      <stop offset="0%"   stop-color="#0a0f1e"/>
-      <stop offset="60%"  stop-color="#040810"/>
+    <radialGradient id="bg" cx="50%" cy="38%" r="82%">
+      <stop offset="0%"   stop-color="#07091e"/>
+      <stop offset="55%"  stop-color="#040810"/>
       <stop offset="100%" stop-color="#000005"/>
     </radialGradient>
-    <radialGradient id="accent" cx="50%" cy="45%" r="35%">
-      <stop offset="0%"   stop-color="#1a4fff" stop-opacity="0.15"/>
+    <radialGradient id="neb-blue" cx="50%" cy="28%" r="42%">
+      <stop offset="0%"   stop-color="#1a4fff" stop-opacity="0.13"/>
+      <stop offset="60%"  stop-color="#0a1aff" stop-opacity="0.04"/>
       <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
-    <!-- Subtle star field dots -->
-    <filter id="soft">
-      <feGaussianBlur stdDeviation="1"/>
+    <radialGradient id="neb-purple" cx="15%" cy="80%" r="30%">
+      <stop offset="0%"   stop-color="#5500cc" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="neb-teal" cx="85%" cy="20%" r="25%">
+      <stop offset="0%"   stop-color="#006688" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Aurora at bottom horizon -->
+    <radialGradient id="aurora" cx="50%" cy="100%" r="60%">
+      <stop offset="0%"   stop-color="#1a3fff" stop-opacity="0.12"/>
+      <stop offset="60%"  stop-color="#3300aa" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Vignette: dark edges -->
+    <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+      <stop offset="55%"  stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.55"/>
+    </radialGradient>
+    <!-- Star glow -->
+    <filter id="sg" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="1.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- Faint hex grid glow -->
+    <filter id="hglow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6"/>
     </filter>
   </defs>
+
+  <!-- Base layers -->
   <rect width="1920" height="1080" fill="url(#bg)"/>
-  <rect width="1920" height="1080" fill="url(#accent)"/>
-  <!-- Faint grid lines for depth -->
-  <g stroke="#1a3a6f" stroke-width="0.5" opacity="0.08">
-    <line x1="0" y1="216" x2="1920" y2="216"/>
-    <line x1="0" y1="432" x2="1920" y2="432"/>
-    <line x1="0" y1="648" x2="1920" y2="648"/>
-    <line x1="0" y1="864" x2="1920" y2="864"/>
-    <line x1="384" y1="0" x2="384" y2="1080"/>
-    <line x1="768" y1="0" x2="768" y2="1080"/>
-    <line x1="1152" y1="0" x2="1152" y2="1080"/>
-    <line x1="1536" y1="0" x2="1536" y2="1080"/>
+  <rect width="1920" height="1080" fill="url(#neb-blue)"/>
+  <rect width="1920" height="1080" fill="url(#neb-purple)"/>
+  <rect width="1920" height="1080" fill="url(#neb-teal)"/>
+  <rect width="1920" height="1080" fill="url(#aurora)"/>
+
+  <!-- ── Faint hex-A watermark (centre, behind login card) ──
+       Pointy-top hex r=240 at (960, 490):
+       top(960,250), tr(1168,370), br(1168,610), bot(960,730), bl(752,610), tl(752,370)
+       A: left(752,610)→apex(960,250)→right(1168,610)
+       Crossbar at y=510: left(848,510), right(1072,510) -->
+  <!-- Hex -->
+  <polygon points="960,250 1168,370 1168,610 960,730 752,610 752,370"
+           fill="none" stroke="#2461ff" stroke-width="1" stroke-opacity="0.06"
+           stroke-linejoin="round"/>
+  <!-- A strokes glow -->
+  <g stroke="#2461ff" stroke-width="2" stroke-linecap="round" stroke-opacity="0.04"
+     filter="url(#hglow)" fill="none">
+    <line x1="752"  y1="610" x2="960"  y2="250"/>
+    <line x1="960"  y1="250" x2="1168" y2="610"/>
+    <line x1="848"  y1="510" x2="1072" y2="510"/>
   </g>
+  <!-- A strokes main -->
+  <g stroke="#2461ff" stroke-width="1" stroke-linecap="round" stroke-opacity="0.07" fill="none">
+    <line x1="752"  y1="610" x2="960"  y2="250"/>
+    <line x1="960"  y1="250" x2="1168" y2="610"/>
+    <line x1="848"  y1="510" x2="1072" y2="510"/>
+  </g>
+  <!-- Apex node -->
+  <circle cx="960" cy="250" r="4" fill="#00c8ff" opacity="0.07"/>
+
+  <!-- ── Star field ── -->
+  <!-- Bright -->
+  <g filter="url(#sg)" fill="white">
+    <circle cx="160"  cy="90"  r="1.8" opacity="0.88"/>
+    <circle cx="445"  cy="170" r="2.0" opacity="0.92"/>
+    <circle cx="770"  cy="60"  r="1.6" opacity="0.82"/>
+    <circle cx="1050" cy="145" r="2.1" opacity="0.90"/>
+    <circle cx="1390" cy="75"  r="1.8" opacity="0.86"/>
+    <circle cx="1650" cy="200" r="1.6" opacity="0.80"/>
+    <circle cx="280"  cy="310" r="1.7" opacity="0.78"/>
+    <circle cx="600"  cy="240" r="1.9" opacity="0.88"/>
+    <circle cx="900"  cy="280" r="1.4" opacity="0.74"/>
+    <circle cx="1225" cy="255" r="2.0" opacity="0.86"/>
+    <circle cx="1550" cy="130" r="1.7" opacity="0.80"/>
+    <circle cx="1800" cy="310" r="1.9" opacity="0.84"/>
+    <circle cx="370"  cy="410" r="1.5" opacity="0.72"/>
+    <circle cx="1340" cy="380" r="1.8" opacity="0.80"/>
+    <circle cx="1720" cy="420" r="1.6" opacity="0.76"/>
+  </g>
+  <!-- Medium -->
+  <g filter="url(#sg)" fill="white">
+    <circle cx="100"  cy="450" r="1.2" opacity="0.56"/>
+    <circle cx="490"  cy="95"  r="1.1" opacity="0.50"/>
+    <circle cx="840"  cy="190" r="1.3" opacity="0.62"/>
+    <circle cx="1150" cy="310" r="1.0" opacity="0.46"/>
+    <circle cx="1525" cy="300" r="1.2" opacity="0.56"/>
+    <circle cx="325"  cy="255" r="1.1" opacity="0.52"/>
+    <circle cx="740"  cy="410" r="1.3" opacity="0.60"/>
+    <circle cx="1280" cy="140" r="1.0" opacity="0.44"/>
+    <circle cx="1600" cy="470" r="1.2" opacity="0.54"/>
+    <circle cx="210"  cy="200" r="1.0" opacity="0.44"/>
+    <circle cx="680"  cy="320" r="1.1" opacity="0.50"/>
+    <circle cx="1400" cy="460" r="1.2" opacity="0.56"/>
+    <circle cx="1850" cy="160" r="1.0" opacity="0.46"/>
+    <circle cx="520"  cy="380" r="1.1" opacity="0.52"/>
+    <circle cx="1100" cy="420" r="1.0" opacity="0.44"/>
+  </g>
+  <!-- Dim -->
+  <g fill="white">
+    <circle cx="630"  cy="130" r="0.8" opacity="0.36"/>
+    <circle cx="1320" cy="210" r="0.7" opacity="0.30"/>
+    <circle cx="1900" cy="80"  r="0.8" opacity="0.32"/>
+    <circle cx="230"  cy="380" r="0.7" opacity="0.28"/>
+    <circle cx="790"  cy="460" r="0.8" opacity="0.34"/>
+    <circle cx="1460" cy="380" r="0.6" opacity="0.24"/>
+    <circle cx="960"  cy="380" r="0.7" opacity="0.28"/>
+    <circle cx="1740" cy="260" r="0.8" opacity="0.34"/>
+    <circle cx="420"  cy="470" r="0.6" opacity="0.22"/>
+    <circle cx="1070" cy="210" r="0.7" opacity="0.28"/>
+  </g>
+
+  <!-- ── Vignette ── -->
+  <rect width="1920" height="1080" fill="url(#vignette)"/>
+
+  <!-- ── Horizon haze ── -->
+  <ellipse cx="960" cy="1180" rx="1400" ry="380"
+           fill="#1a3fff" opacity="0.04"/>
+
+  <!-- ── Bottom rule ── -->
+  <rect x="0" y="1072" width="1920" height="1" fill="#2461ff" opacity="0.10"/>
 </svg>

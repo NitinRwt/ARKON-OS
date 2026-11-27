@@ -1,85 +1,248 @@
-// ARKON OS Plymouth boot animation
-// Dark background, centered glowing "ARKON" wordmark, pulse animation
+// ARKON OS Plymouth boot animation v2
+//
+// Layout:
+//   - Geometric hex-A wordmark (logo.png) centred slightly above mid-screen
+//   - 12 orbit dots rotating around logo centre at r=120
+//   - 16-segment dot-bar progress indicator below
+//   All elements fade in over the first ~70 ticks (~1.1 s at 60 Hz).
 
-Window.SetBackgroundTopColor(0.03, 0.03, 0.08);
-Window.SetBackgroundBottomColor(0.00, 0.00, 0.03);
+Window.SetBackgroundTopColor(0.02, 0.02, 0.07);
+Window.SetBackgroundBottomColor(0.00, 0.00, 0.02);
 
-// ── Logo / wordmark ──────────────────────────────────────────────────────────
+W  = Window.GetWidth();
+H  = Window.GetHeight();
+cx = W / 2;
+cy = H / 2;
 
-logo.image = Image("logo.png");
-logo.sprite = Sprite(logo.image);
-logo.sprite.SetX(Window.GetWidth()  / 2 - logo.image.GetWidth()  / 2);
-logo.sprite.SetY(Window.GetHeight() / 2 - logo.image.GetHeight() / 2 - 40);
-logo.sprite.SetOpacity(0);
+// ── Logo ────────────────────────────────────────────────────────────────────
 
-// ── Progress bar ─────────────────────────────────────────────────────────────
+logo_image  = Image("logo.png");
+logo_w      = logo_image.GetWidth();
+logo_h      = logo_image.GetHeight();
+logo_sprite = Sprite(logo_image);
+logo_sprite.SetX(cx - logo_w / 2);
+logo_sprite.SetY(cy - logo_h / 2 - 60);
+logo_sprite.SetOpacity(0);
+logo_sprite.SetZ(10);
 
-bar_height = 3;
-bar_width  = 320;
-bar_x      = Window.GetWidth()  / 2 - bar_width / 2;
-bar_y      = Window.GetHeight() / 2 + 80;
+// Centre point of the logo image (orbit anchor)
+logo_cx = cx;
+logo_cy = cy - 60;
 
-bar_bg = Image.CreateAt(bar_width, bar_height);
-bar_bg.Rectangle(0, 0, bar_width, bar_height, 0.15, 0.15, 0.25, 1.0);
-bar_bg_sprite = Sprite(bar_bg);
-bar_bg_sprite.SetX(bar_x);
-bar_bg_sprite.SetY(bar_y);
-bar_bg_sprite.SetOpacity(0);
+// ── Orbit dots ──────────────────────────────────────────────────────────────
+// 12 dots on a circle of radius 120 around the logo centre.
+// They rotate as a unit; opacity tapers from head (bright) to tail (dim).
 
-bar_fill = Image.CreateAt(1, bar_height);
-bar_fill.Rectangle(0, 0, 1, bar_height, 0.30, 0.60, 1.0, 1.0);
-bar_fill_sprite = Sprite(bar_fill);
-bar_fill_sprite.SetX(bar_x);
-bar_fill_sprite.SetY(bar_y);
-bar_fill_sprite.SetOpacity(0);
+orbit_n = 12;
+orbit_r = 120;
+
+// dot 0
+od0_img = Image.CreateAt(6, 6);
+od0_img.Rectangle(0, 0, 6, 6, 0.18, 0.56, 1.0, 1.0);
+od0 = Sprite(od0_img); od0.SetOpacity(0); od0.SetZ(5);
+
+od1_img = Image.CreateAt(6, 6);
+od1_img.Rectangle(0, 0, 6, 6, 0.18, 0.56, 1.0, 1.0);
+od1 = Sprite(od1_img); od1.SetOpacity(0); od1.SetZ(5);
+
+od2_img = Image.CreateAt(6, 6);
+od2_img.Rectangle(0, 0, 6, 6, 0.18, 0.56, 1.0, 1.0);
+od2 = Sprite(od2_img); od2.SetOpacity(0); od2.SetZ(5);
+
+od3_img = Image.CreateAt(6, 6);
+od3_img.Rectangle(0, 0, 6, 6, 0.18, 0.56, 1.0, 1.0);
+od3 = Sprite(od3_img); od3.SetOpacity(0); od3.SetZ(5);
+
+od4_img = Image.CreateAt(5, 5);
+od4_img.Rectangle(0, 0, 5, 5, 0.18, 0.50, 1.0, 1.0);
+od4 = Sprite(od4_img); od4.SetOpacity(0); od4.SetZ(5);
+
+od5_img = Image.CreateAt(5, 5);
+od5_img.Rectangle(0, 0, 5, 5, 0.18, 0.50, 1.0, 1.0);
+od5 = Sprite(od5_img); od5.SetOpacity(0); od5.SetZ(5);
+
+od6_img = Image.CreateAt(5, 5);
+od6_img.Rectangle(0, 0, 5, 5, 0.14, 0.44, 0.95, 1.0);
+od6 = Sprite(od6_img); od6.SetOpacity(0); od6.SetZ(5);
+
+od7_img = Image.CreateAt(5, 5);
+od7_img.Rectangle(0, 0, 5, 5, 0.14, 0.44, 0.95, 1.0);
+od7 = Sprite(od7_img); od7.SetOpacity(0); od7.SetZ(5);
+
+od8_img = Image.CreateAt(4, 4);
+od8_img.Rectangle(0, 0, 4, 4, 0.12, 0.38, 0.88, 1.0);
+od8 = Sprite(od8_img); od8.SetOpacity(0); od8.SetZ(5);
+
+od9_img = Image.CreateAt(4, 4);
+od9_img.Rectangle(0, 0, 4, 4, 0.12, 0.38, 0.88, 1.0);
+od9 = Sprite(od9_img); od9.SetOpacity(0); od9.SetZ(5);
+
+od10_img = Image.CreateAt(4, 4);
+od10_img.Rectangle(0, 0, 4, 4, 0.10, 0.32, 0.80, 1.0);
+od10 = Sprite(od10_img); od10.SetOpacity(0); od10.SetZ(5);
+
+od11_img = Image.CreateAt(4, 4);
+od11_img.Rectangle(0, 0, 4, 4, 0.10, 0.32, 0.80, 1.0);
+od11 = Sprite(od11_img); od11.SetOpacity(0); od11.SetZ(5);
+
+// ── Progress segments (16 dashes) ───────────────────────────────────────────
+
+prog_n       = 16;
+prog_seg_w   = 10;
+prog_seg_h   = 3;
+prog_gap     = 5;
+prog_total_w = prog_n * (prog_seg_w + prog_gap) - prog_gap;
+prog_x0      = cx - prog_total_w / 2;
+prog_y       = cy + 100;
+
+p0_img  = Image.CreateAt(prog_seg_w, prog_seg_h);
+p0_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p0  = Sprite(p0_img);  p0.SetX(prog_x0 + 0  * (prog_seg_w + prog_gap)); p0.SetY(prog_y);  p0.SetOpacity(0.10); p0.SetZ(5);
+
+p1_img  = Image.CreateAt(prog_seg_w, prog_seg_h);
+p1_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p1  = Sprite(p1_img);  p1.SetX(prog_x0 + 1  * (prog_seg_w + prog_gap)); p1.SetY(prog_y);  p1.SetOpacity(0.10); p1.SetZ(5);
+
+p2_img  = Image.CreateAt(prog_seg_w, prog_seg_h);
+p2_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p2  = Sprite(p2_img);  p2.SetX(prog_x0 + 2  * (prog_seg_w + prog_gap)); p2.SetY(prog_y);  p2.SetOpacity(0.10); p2.SetZ(5);
+
+p3_img  = Image.CreateAt(prog_seg_w, prog_seg_h);
+p3_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p3  = Sprite(p3_img);  p3.SetX(prog_x0 + 3  * (prog_seg_w + prog_gap)); p3.SetY(prog_y);  p3.SetOpacity(0.10); p3.SetZ(5);
+
+p4_img  = Image.CreateAt(prog_seg_w, prog_seg_h);
+p4_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p4  = Sprite(p4_img);  p4.SetX(prog_x0 + 4  * (prog_seg_w + prog_gap)); p4.SetY(prog_y);  p4.SetOpacity(0.10); p4.SetZ(5);
+
+p5_img  = Image.CreateAt(prog_seg_w, prog_seg_h);
+p5_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p5  = Sprite(p5_img);  p5.SetX(prog_x0 + 5  * (prog_seg_w + prog_gap)); p5.SetY(prog_y);  p5.SetOpacity(0.10); p5.SetZ(5);
+
+p6_img  = Image.CreateAt(prog_seg_w, prog_seg_h);
+p6_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p6  = Sprite(p6_img);  p6.SetX(prog_x0 + 6  * (prog_seg_w + prog_gap)); p6.SetY(prog_y);  p6.SetOpacity(0.10); p6.SetZ(5);
+
+p7_img  = Image.CreateAt(prog_seg_w, prog_seg_h);
+p7_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p7  = Sprite(p7_img);  p7.SetX(prog_x0 + 7  * (prog_seg_w + prog_gap)); p7.SetY(prog_y);  p7.SetOpacity(0.10); p7.SetZ(5);
+
+p8_img  = Image.CreateAt(prog_seg_w, prog_seg_h);
+p8_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p8  = Sprite(p8_img);  p8.SetX(prog_x0 + 8  * (prog_seg_w + prog_gap)); p8.SetY(prog_y);  p8.SetOpacity(0.10); p8.SetZ(5);
+
+p9_img  = Image.CreateAt(prog_seg_w, prog_seg_h);
+p9_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p9  = Sprite(p9_img);  p9.SetX(prog_x0 + 9  * (prog_seg_w + prog_gap)); p9.SetY(prog_y);  p9.SetOpacity(0.10); p9.SetZ(5);
+
+p10_img = Image.CreateAt(prog_seg_w, prog_seg_h);
+p10_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p10 = Sprite(p10_img); p10.SetX(prog_x0 + 10 * (prog_seg_w + prog_gap)); p10.SetY(prog_y); p10.SetOpacity(0.10); p10.SetZ(5);
+
+p11_img = Image.CreateAt(prog_seg_w, prog_seg_h);
+p11_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p11 = Sprite(p11_img); p11.SetX(prog_x0 + 11 * (prog_seg_w + prog_gap)); p11.SetY(prog_y); p11.SetOpacity(0.10); p11.SetZ(5);
+
+p12_img = Image.CreateAt(prog_seg_w, prog_seg_h);
+p12_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p12 = Sprite(p12_img); p12.SetX(prog_x0 + 12 * (prog_seg_w + prog_gap)); p12.SetY(prog_y); p12.SetOpacity(0.10); p12.SetZ(5);
+
+p13_img = Image.CreateAt(prog_seg_w, prog_seg_h);
+p13_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p13 = Sprite(p13_img); p13.SetX(prog_x0 + 13 * (prog_seg_w + prog_gap)); p13.SetY(prog_y); p13.SetOpacity(0.10); p13.SetZ(5);
+
+p14_img = Image.CreateAt(prog_seg_w, prog_seg_h);
+p14_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p14 = Sprite(p14_img); p14.SetX(prog_x0 + 14 * (prog_seg_w + prog_gap)); p14.SetY(prog_y); p14.SetOpacity(0.10); p14.SetZ(5);
+
+p15_img = Image.CreateAt(prog_seg_w, prog_seg_h);
+p15_img.Rectangle(0, 0, prog_seg_w, prog_seg_h, 0.18, 0.56, 1.0, 1.0);
+p15 = Sprite(p15_img); p15.SetX(prog_x0 + 15 * (prog_seg_w + prog_gap)); p15.SetY(prog_y); p15.SetOpacity(0.10); p15.SetZ(5);
 
 // ── State ────────────────────────────────────────────────────────────────────
 
-progress    = 0;
-tick        = 0;
-fade_in     = 0;
+progress = 0;
+tick     = 0;
+fade     = 0;
+pi2      = 6.28318;
 
-// ── Animation loop ───────────────────────────────────────────────────────────
+// Helper: set progress segment opacity
+fun set_seg(seg, lit, fade_v) {
+    if (lit) {
+        seg.SetOpacity(fade_v * 0.90);
+    } else {
+        seg.SetOpacity(fade_v * 0.10);
+    }
+}
+
+// Helper: position and dim one orbit dot (index i out of 12)
+fun update_orbit_dot(dot, i, fade_v) {
+    a = (i * pi2 / 12) + tick * 0.030;
+    dot.SetX(logo_cx + orbit_r * Math.Cos(a) - 3);
+    dot.SetY(logo_cy + orbit_r * Math.Sin(a) - 3);
+    // Head (i=0) bright, tail (i=11) dim
+    t = 0.90 - (i * 0.65 / 12);
+    dot.SetOpacity(fade_v * t);
+}
+
+// ── Refresh callback ─────────────────────────────────────────────────────────
 
 fun refresh_callback() {
     tick++;
 
-    // Fade everything in over first ~60 ticks
-    if (fade_in < 1.0) {
-        fade_in = Math.Min(1.0, tick / 60.0);
-        logo.sprite.SetOpacity(fade_in);
-        bar_bg_sprite.SetOpacity(fade_in * 0.6);
-        bar_fill_sprite.SetOpacity(fade_in);
-    }
+    // Global fade-in (~70 ticks)
+    fade = tick / 70.0;
+    if (fade > 1.0) { fade = 1.0; }
 
-    // Pulse logo opacity: gentle breathing effect
-    pulse = 0.80 + 0.20 * Math.Sin(tick / 30.0);
-    logo.sprite.SetOpacity(fade_in * pulse);
+    // Logo: breathing pulse
+    pulse = 0.80 + 0.20 * Math.Sin(tick / 28.0);
+    logo_sprite.SetOpacity(fade * pulse);
 
-    // Animate progress bar width toward current progress value
-    target_w = Math.Max(1, Math.Floor(progress * bar_width));
-    bar_fill_sprite.SetImage(
-        Image.CreateAt(target_w, bar_height)
-            .Rectangle(0, 0, target_w, bar_height, 0.30, 0.60, 1.0, 1.0)
-    );
+    // Orbit dots
+    update_orbit_dot(od0,  0,  fade);
+    update_orbit_dot(od1,  1,  fade);
+    update_orbit_dot(od2,  2,  fade);
+    update_orbit_dot(od3,  3,  fade);
+    update_orbit_dot(od4,  4,  fade);
+    update_orbit_dot(od5,  5,  fade);
+    update_orbit_dot(od6,  6,  fade);
+    update_orbit_dot(od7,  7,  fade);
+    update_orbit_dot(od8,  8,  fade);
+    update_orbit_dot(od9,  9,  fade);
+    update_orbit_dot(od10, 10, fade);
+    update_orbit_dot(od11, 11, fade);
+
+    // Progress segments
+    lit = progress * prog_n;
+    set_seg(p0,  0  < lit, fade);
+    set_seg(p1,  1  < lit, fade);
+    set_seg(p2,  2  < lit, fade);
+    set_seg(p3,  3  < lit, fade);
+    set_seg(p4,  4  < lit, fade);
+    set_seg(p5,  5  < lit, fade);
+    set_seg(p6,  6  < lit, fade);
+    set_seg(p7,  7  < lit, fade);
+    set_seg(p8,  8  < lit, fade);
+    set_seg(p9,  9  < lit, fade);
+    set_seg(p10, 10 < lit, fade);
+    set_seg(p11, 11 < lit, fade);
+    set_seg(p12, 12 < lit, fade);
+    set_seg(p13, 13 < lit, fade);
+    set_seg(p14, 14 < lit, fade);
+    set_seg(p15, 15 < lit, fade);
 }
 
 Plymouth.SetRefreshFunction(refresh_callback);
 
-// ── Boot progress (Plymouth BootProgress event) ───────────────────────────────
+// ── Boot progress ─────────────────────────────────────────────────────────────
 
-fun boot_progress_callback(duration, percent_done) {
-    progress = percent_done;
+fun boot_progress_callback(duration, pct) {
+    progress = pct;
 }
 
 Plymouth.SetBootProgressFunction(boot_progress_callback);
 
-// ── Password dialog (disk unlock) ─────────────────────────────────────────────
+// ── Password prompt ───────────────────────────────────────────────────────────
 
-dialog_opacity = 0;
-
-fun display_password_callback(prompt, bullets) {
-    dialog_opacity = 1;
-}
-
+fun display_password_callback(prompt, bullets) {}
 Plymouth.SetDisplayPasswordFunction(display_password_callback);

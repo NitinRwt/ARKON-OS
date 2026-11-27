@@ -1,25 +1,88 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" width="400" height="120">
   <defs>
-    <linearGradient id="glow" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%"   stop-color="#1a6fff" stop-opacity="1"/>
-      <stop offset="50%"  stop-color="#4da6ff" stop-opacity="1"/>
-      <stop offset="100%" stop-color="#1a6fff" stop-opacity="1"/>
+    <linearGradient id="g-stroke" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%"   stop-color="#2461ff"/>
+      <stop offset="100%" stop-color="#00d8ff"/>
     </linearGradient>
-    <filter id="blur-glow">
-      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
-      <feMerge>
-        <feMergeNode in="coloredBlur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+    <linearGradient id="g-text" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#3a72ff"/>
+      <stop offset="50%"  stop-color="#6aaeff"/>
+      <stop offset="100%" stop-color="#00d8ff"/>
+    </linearGradient>
+    <radialGradient id="g-disc" cx="50%" cy="42%" r="55%">
+      <stop offset="0%"   stop-color="#0d1a3a" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#06091a" stop-opacity="0.6"/>
+    </radialGradient>
+    <filter id="f-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="f-apex" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="f-bloom" x="-25%" y="-60%" width="150%" height="220%">
+      <feGaussianBlur stdDeviation="9"/>
     </filter>
   </defs>
-  <!-- Glow layer -->
-  <text x="200" y="90" font-family="'SF Pro Display', 'Helvetica Neue', Arial, sans-serif"
-        font-size="88" font-weight="700" letter-spacing="18"
-        text-anchor="middle" fill="url(#glow)" filter="url(#blur-glow)"
-        opacity="0.5">ARKON</text>
+
+  <!-- Transparent background — Plymouth sets its own dark background -->
+
+  <!-- ═══ Icon mark (center 60, 60) ═══ -->
+
+  <!-- Soft disc halo -->
+  <circle cx="60" cy="60" r="46" fill="url(#g-disc)"/>
+
+  <!-- Pointy-top hexagon r=38: top(60,22), tr(93,41), br(93,79), bot(60,98), bl(27,79), tl(27,41) -->
+  <polygon points="60,22 93,41 93,79 60,98 27,79 27,41"
+           fill="none" stroke="url(#g-stroke)" stroke-width="1.2"
+           stroke-opacity="0.45" stroke-linejoin="round"/>
+
+  <!-- A-mark — glow pass -->
+  <g filter="url(#f-glow)" stroke="url(#g-stroke)" stroke-width="5"
+     stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.5">
+    <line x1="27" y1="79" x2="60" y2="22"/>
+    <line x1="60" y1="22" x2="93" y2="79"/>
+    <line x1="41" y1="58" x2="79" y2="58"/>
+  </g>
+
+  <!-- A-mark — main strokes -->
+  <g stroke="url(#g-stroke)" stroke-width="2.8"
+     stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="27" y1="79" x2="60" y2="22"/>
+    <line x1="60" y1="22" x2="93" y2="79"/>
+    <line x1="41" y1="58" x2="79" y2="58"/>
+  </g>
+
+  <!-- Nodes -->
+  <circle cx="60" cy="22" r="8"   fill="#00d8ff" filter="url(#f-apex)" opacity="0.6"/>
+  <circle cx="60" cy="22" r="4.5" fill="#00d8ff"/>
+  <circle cx="60" cy="22" r="2"   fill="#ffffff"/>
+  <circle cx="27" cy="79" r="4.5" fill="#2461ff" filter="url(#f-glow)" opacity="0.5"/>
+  <circle cx="27" cy="79" r="3"   fill="#2461ff"/>
+  <circle cx="93" cy="79" r="4.5" fill="#2461ff" filter="url(#f-glow)" opacity="0.5"/>
+  <circle cx="93" cy="79" r="3"   fill="#2461ff"/>
+  <circle cx="41" cy="58" r="3"   fill="#5590ff" opacity="0.9"/>
+  <circle cx="79" cy="58" r="3"   fill="#5590ff" opacity="0.9"/>
+
+  <!-- ═══ Thin divider ═══ -->
+  <line x1="118" y1="20" x2="118" y2="100"
+        stroke="#2461ff" stroke-width="1" stroke-opacity="0.20"/>
+
+  <!-- ═══ Wordmark ═══ -->
+  <!-- Blue bloom -->
+  <text x="262" y="77"
+        font-family="'SF Pro Display','Helvetica Neue',Arial,sans-serif"
+        font-size="52" font-weight="800" letter-spacing="12"
+        text-anchor="middle"
+        fill="#3a72ff" filter="url(#f-bloom)" opacity="0.35">ARKON</text>
   <!-- Main text -->
-  <text x="200" y="90" font-family="'SF Pro Display', 'Helvetica Neue', Arial, sans-serif"
-        font-size="88" font-weight="700" letter-spacing="18"
-        text-anchor="middle" fill="url(#glow)">ARKON</text>
+  <text x="262" y="77"
+        font-family="'SF Pro Display','Helvetica Neue',Arial,sans-serif"
+        font-size="52" font-weight="800" letter-spacing="12"
+        text-anchor="middle"
+        fill="url(#g-text)">ARKON</text>
+
+  <!-- Bottom rule -->
+  <rect x="136" y="90" width="252" height="1.5" fill="url(#g-text)" opacity="0.25" rx="1"/>
 </svg>

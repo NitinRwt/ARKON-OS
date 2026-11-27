@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <!-- ARKON geometric hex-A icon mark — transparent background -->
+  <defs>
+    <linearGradient id="g" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%"   stop-color="#2461ff"/>
+      <stop offset="100%" stop-color="#00d8ff"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="apex-glow" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background disc -->
+  <circle cx="40" cy="40" r="38" fill="#0b1230" fill-opacity="0.85"/>
+
+  <!-- Pointy-top hexagon r=34:
+       top(40,6), tr(69,23), br(69,57), bot(40,74), bl(11,57), tl(11,23) -->
+  <polygon points="40,6 69,23 69,57 40,74 11,57 11,23"
+           fill="none" stroke="url(#g)" stroke-width="1" stroke-opacity="0.40"
+           stroke-linejoin="round"/>
+
+  <!-- A-mark glow pass -->
+  <g filter="url(#glow)" stroke="url(#g)" stroke-width="4"
+     stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.45">
+    <line x1="11" y1="57" x2="40" y2="6"/>
+    <line x1="40" y1="6"  x2="69" y2="57"/>
+    <line x1="25" y1="38" x2="55" y2="38"/>
+  </g>
+
+  <!-- A-mark main -->
+  <g stroke="url(#g)" stroke-width="2.2"
+     stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="11" y1="57" x2="40" y2="6"/>
+    <line x1="40" y1="6"  x2="69" y2="57"/>
+    <line x1="25" y1="38" x2="55" y2="38"/>
+  </g>
+
+  <!-- Nodes -->
+  <circle cx="40" cy="6"  r="6"   fill="#00d8ff" filter="url(#apex-glow)" opacity="0.6"/>
+  <circle cx="40" cy="6"  r="3.5" fill="#00d8ff"/>
+  <circle cx="40" cy="6"  r="1.5" fill="#ffffff"/>
+  <circle cx="11" cy="57" r="3.5" fill="#2461ff" filter="url(#glow)" opacity="0.5"/>
+  <circle cx="11" cy="57" r="2"   fill="#2461ff"/>
+  <circle cx="69" cy="57" r="3.5" fill="#2461ff" filter="url(#glow)" opacity="0.5"/>
+  <circle cx="69" cy="57" r="2"   fill="#2461ff"/>
+  <circle cx="25" cy="38" r="2"   fill="#4d8aff" opacity="0.85"/>
+  <circle cx="55" cy="38" r="2"   fill="#4d8aff" opacity="0.85"/>
+</svg>
