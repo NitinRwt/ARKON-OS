@@ -73,9 +73,13 @@ RUN rsvg-convert -w 400 -h 120 \
     -o /usr/share/plymouth/themes/arkon/logo.png \
     && rm /usr/share/plymouth/themes/arkon/logo.svg
 
-# Register and activate ARKON Plymouth theme
-RUN plymouth-set-default-theme arkon \
-    && dracut --regenerate-all --force 2>/dev/null || true
+# Register and activate ARKON Plymouth theme.
+# Do NOT run dracut here: there is no running kernel inside a container build,
+# so dracut either fails silently (|| true) or writes a truncated initramfs that
+# corrupts the bootc-image-builder manifest step (cpio: premature end of archive).
+# dracut runs on the target system during bootc deployment and picks up the theme
+# files and plymouthd.conf from the installed image at that point.
+RUN plymouth-set-default-theme arkon
 
 # Fix permissions on the first-run script
 RUN chmod +x /usr/libexec/arkon-first-run.sh
