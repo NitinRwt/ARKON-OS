@@ -177,9 +177,18 @@ LABEL org.arkonos.variant="arkon" \
       org.arkonos.build.timestamp="" \
       org.opencontainers.image.description="ARKON OS — Mesa variant"
 
-# Restore the real dracut binary (was replaced with a no-op at build start to
-# prevent RPM post-install hooks from corrupting the initramfs in the container).
-RUN mv /usr/bin/dracut.real /usr/bin/dracut
+# Restore real dracut then regenerate the initramfs for the fully-assembled image.
+# The no-op installed in the base stage suppressed all intermediate RPM %post
+# scriptlet calls (linux-firmware, plymouth, bootc, etc.) that would have
+# produced a truncated initramfs. Now that every package is in place, run dracut
+# once to build a clean, complete initramfs that bootc-image-builder can inspect.
+# --no-hostonly: generic initramfs — no live hardware to probe in a container
+# --no-machineid: don't bake in this container's machine ID
+RUN mv /usr/bin/dracut.real /usr/bin/dracut && \
+    KVER=$(ls /usr/lib/modules/ | sort -V | tail -1) && \
+    dracut --force --no-hostonly --no-machineid \
+        --kver "${KVER}" \
+        "/usr/lib/modules/${KVER}/initramfs.img"
 
 # Verify the image is a valid bootc container before accepting it.
 RUN bootc container lint
@@ -219,6 +228,10 @@ LABEL org.arkonos.variant="arkon-nvidia" \
       org.arkonos.build.timestamp="" \
       org.opencontainers.image.description="ARKON OS — NVIDIA variant"
 
-RUN mv /usr/bin/dracut.real /usr/bin/dracut
+RUN mv /usr/bin/dracut.real /usr/bin/dracut && \
+    KVER=$(ls /usr/lib/modules/ | sort -V | tail -1) && \
+    dracut --force --no-hostonly --no-machineid \
+        --kver "${KVER}" \
+        "/usr/lib/modules/${KVER}/initramfs.img"
 
 RUN bootc container lint
