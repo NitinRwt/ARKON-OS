@@ -136,10 +136,9 @@ RUN dnf install -y --skip-unavailable \
             -H "User-Agent: ARKON-OS-Build" \
             "https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest"); \
     fi && \
-    HEROIC_RPM=$(printf '%s' "${GH_RESP}" | python3 -c "import sys,json;a=[x['browser_download_url'] for x in json.load(sys.stdin).get('assets',[]) if x['name'].endswith('.x86_64.rpm')];print(a[0] if a else '',end='')" 2>/dev/null || true) && \
+    HEROIC_RPM=$(printf '%s' "${GH_RESP}" | python3 -c "import sys,json;data=json.load(sys.stdin);assets=data.get('assets',[]);[sys.stderr.write('  HEROIC ASSET: '+a['name']+'\n') for a in assets];rpms=[x['browser_download_url'] for x in assets if x['name'].lower().endswith('.rpm')];print(rpms[0] if rpms else '',end='')") && \
     test -n "${HEROIC_RPM}" || { \
-        echo 'ERROR: no Heroic RPM URL in GitHub API response (rate-limited?)' >&2; \
-        echo 'Fix: pass --build-arg GITHUB_TOKEN=$$GITHUB_TOKEN to podman build' >&2; \
+        echo 'ERROR: no .rpm asset found in Heroic GitHub release (see asset list above)' >&2; \
         exit 1; \
     } && \
     echo "Installing Heroic from: ${HEROIC_RPM}" && \
