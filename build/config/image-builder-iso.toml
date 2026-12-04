@@ -3,8 +3,9 @@
 #
 # Creates an Anaconda installer ISO that embeds the ARKON bootc image.
 # The user selects a target disk; Anaconda installs the image via bootc.
+# Passwordless login — SDDM auto-login is enabled.
 
 [[customizations.user]]
 name = "arkon"
-password = "arkon"
+password = ""
 groups = ["wheel"]

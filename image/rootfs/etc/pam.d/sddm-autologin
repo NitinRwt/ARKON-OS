@@ -1,0 +1,9 @@
+# ARKON: SDDM auto-login — no password required
+auth        required      pam_env.so
+auth        sufficient    pam_permit.so
+
+account     include       sddm
+
+password    include       sddm
+
+session     include       sddm

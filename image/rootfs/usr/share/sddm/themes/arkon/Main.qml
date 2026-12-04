@@ -100,30 +100,7 @@ Rectangle {
                 font.letterSpacing: 1.5
             }
 
-            // ── Password field ──
-            TextField {
-                id: passwordField
-                Layout.fillWidth: true
-                placeholderText: "Password"
-                echoMode: TextInput.Password
-                font.pixelSize: 14
-                color: "#ddeeff"
-                placeholderTextColor: "#3a5070"
-                leftPadding: 16
-                rightPadding: 16
-                height: 44
-                background: Rectangle {
-                    radius: 10
-                    color: Qt.rgba(0.06, 0.10, 0.22, 0.95)
-                    border.color: passwordField.activeFocus
-                                  ? Qt.rgba(0.20, 0.52, 1.0, 0.85)
-                                  : Qt.rgba(0.18, 0.44, 1.0, 0.22)
-                    border.width: passwordField.activeFocus ? 1.5 : 1
-                }
-                Keys.onReturnPressed: sddm.login(userModel.lastUser || "arkon", passwordField.text, root.sessionIndex)
-            }
-
-            // ── Login button ──
+            // ── Enter button (no password) ──
             Rectangle {
                 Layout.fillWidth: true
                 height: 44
@@ -133,7 +110,6 @@ Rectangle {
                        : Qt.rgba(0.18, 0.46, 1.0, 0.88)
                 Behavior on color { ColorAnimation { duration: 150 } }
 
-                // Top highlight on button
                 Rectangle {
                     anchors.top: parent.top
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -145,7 +121,7 @@ Rectangle {
 
                 Text {
                     anchors.centerIn: parent
-                    text: "Sign In"
+                    text: "Enter"
                     font.pixelSize: 14
                     font.weight: Font.SemiBold
                     color: "white"
@@ -156,7 +132,7 @@ Rectangle {
                     id: loginArea
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: sddm.login(userModel.lastUser || "arkon", passwordField.text, root.sessionIndex)
+                    onClicked: sddm.login(userModel.lastUser || "arkon", "", root.sessionIndex)
                 }
             }
 
@@ -199,11 +175,9 @@ Rectangle {
     Connections {
         target: sddm
         function onLoginFailed() {
-            message.text = "Incorrect password"
-            passwordField.text = ""
-            passwordField.forceActiveFocus()
+            message.text = "Login failed — click Enter to retry"
         }
     }
 
-    Component.onCompleted: passwordField.forceActiveFocus()
+    Component.onCompleted: sddm.login(userModel.lastUser || "arkon", "", root.sessionIndex)
 }

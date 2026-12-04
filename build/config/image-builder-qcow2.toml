@@ -2,9 +2,9 @@
 # Used by: build/scripts/build-qcow2.sh
 #
 # Produces a QCOW2 disk image that boots directly in QEMU.
-# Default VM user is arkon/arkon (for testing only — change before production use).
+# Passwordless login — SDDM auto-login is enabled.
 
 [[customizations.user]]
 name = "arkon"
-password = "arkon"
+password = ""
 groups = ["wheel"]
