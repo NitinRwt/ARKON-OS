@@ -5,9 +5,11 @@ import SddmComponents 2.0
 
 Rectangle {
     id: root
-    width: 1920
-    height: 1080
+    width: Screen.width
+    height: Screen.height
     color: "#000005"
+
+    property int sessionIndex: sessionModel.lastIndex
 
     // Background
     Image {
@@ -78,9 +80,10 @@ Rectangle {
 
                 Text {
                     anchors.centerIn: parent
-                    text: (userModel.currentUser && userModel.currentUser.length > 0)
-                          ? userModel.currentUser[0].toUpperCase()
-                          : "A"
+                    text: {
+                        var u = userModel.lastUser || "arkon"
+                        return u.length > 0 ? u[0].toUpperCase() : "A"
+                    }
                     font.pixelSize: 30
                     font.weight: Font.Medium
                     color: "#6aaeff"
@@ -90,7 +93,7 @@ Rectangle {
             // ── Username ──
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: userModel.currentUser || "arkon"
+                text: userModel.lastUser || "arkon"
                 font.pixelSize: 14
                 font.weight: Font.Medium
                 color: "#b0c8e8"
@@ -117,7 +120,7 @@ Rectangle {
                                   : Qt.rgba(0.18, 0.44, 1.0, 0.22)
                     border.width: passwordField.activeFocus ? 1.5 : 1
                 }
-                Keys.onReturnPressed: sddm.login(userModel.currentUser, passwordField.text, sessionIndex)
+                Keys.onReturnPressed: sddm.login(userModel.lastUser || "arkon", passwordField.text, root.sessionIndex)
             }
 
             // ── Login button ──
@@ -153,7 +156,7 @@ Rectangle {
                     id: loginArea
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: sddm.login(userModel.currentUser, passwordField.text, sessionIndex)
+                    onClicked: sddm.login(userModel.lastUser || "arkon", passwordField.text, root.sessionIndex)
                 }
             }
 

@@ -21,6 +21,9 @@ wl-clipboard
 
 # ── Display manager (SDDM, already themed) ─────────────────────────────────
 sddm
+sddm-wayland-generic
+qt6-qtdeclarative
+qt6-qt5compat
 
 # ── Portal integration ─────────────────────────────────────────────────────
 xdg-desktop-portal
@@ -68,8 +71,11 @@ google-noto-sans-fonts
 # ── Accessibility ───────────────────────────────────────────────────────────
 at-spi2-core
 
-# ── Theming / icons ─────────────────────────────────────────────────────────
+# ── Theming / icons / cursors ───────────────────────────────────────────────
 papirus-icon-theme
+adwaita-cursor-theme
+adwaita-icon-theme
+xcursorgen
 
 # ── Plymouth boot animation ────────────────────────────────────────────────
 plymouth
