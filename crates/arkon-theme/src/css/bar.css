@@ -94,3 +94,110 @@
     min-width: 1px;
     margin: 8px 4px;
 }
+
+/* ── Performance widget ──────────────────────────────────────────────── */
+
+.perf-widget {
+    padding: 0 6px;
+    margin: 4px 2px;
+}
+
+.perf-label {
+    color: #8ca0c8;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: color 200ms ease;
+}
+
+.perf-cpu {
+    color: #5aaaff;
+}
+
+.perf-ram {
+    color: #50c878;
+}
+
+.perf-gpu {
+    color: #c77dff;
+}
+
+.perf-temp {
+    color: #8ca0c8;
+    font-size: 10px;
+}
+
+.perf-hot {
+    color: #ff6464;
+    font-weight: 600;
+}
+
+/* ── Media widget ────────────────────────────────────────────────────── */
+
+.media-widget {
+    padding: 2px 8px;
+    border-radius: 8px;
+    background-color: rgba(48, 106, 255, 0.08);
+    border: 1px solid rgba(48, 106, 255, 0.15);
+    margin: 3px 0;
+    transition: all 200ms ease;
+}
+
+.media-widget:hover {
+    background-color: rgba(48, 106, 255, 0.14);
+}
+
+.media-icon {
+    color: #306aff;
+    font-size: 16px;
+    margin-right: 4px;
+    min-width: 20px;
+}
+
+.media-info {
+    margin-right: 6px;
+}
+
+.media-title {
+    color: #dce6fa;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.media-artist {
+    color: #8ca0c8;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.media-controls {
+    margin-left: 2px;
+}
+
+.media-btn {
+    min-width: 24px;
+    min-height: 24px;
+    border-radius: 6px;
+    padding: 0;
+    margin: 0 1px;
+    background-color: transparent;
+    color: #8ca0c8;
+    font-size: 12px;
+    border: none;
+    transition: all 150ms ease;
+}
+
+.media-btn:hover {
+    background-color: rgba(48, 106, 255, 0.2);
+    color: #dce6fa;
+}
+
+.media-play {
+    color: #306aff;
+    font-size: 14px;
+}
+
+.media-play:hover {
+    color: #5a8aff;
+}

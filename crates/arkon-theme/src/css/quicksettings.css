@@ -1,0 +1,149 @@
+.qs-panel {
+    background-color: rgba(8, 10, 22, 0.95);
+    border: 1px solid rgba(48, 106, 255, 0.15);
+    border-radius: 16px;
+    padding: 16px;
+}
+
+/* ── Toggle tiles ──────────────────────────────────────────────────── */
+
+.qs-tile {
+    padding: 4px;
+}
+
+.qs-tile-btn {
+    min-width: 90px;
+    min-height: 48px;
+    border-radius: 12px;
+    background-color: rgba(14, 18, 36, 0.9);
+    color: #8ca0c8;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid rgba(30, 37, 69, 0.5);
+    transition: all 200ms ease;
+    padding: 8px 12px;
+}
+
+.qs-tile-btn:hover {
+    background-color: rgba(48, 106, 255, 0.12);
+    border-color: rgba(48, 106, 255, 0.25);
+    color: #dce6fa;
+}
+
+.qs-tile-btn.active {
+    background-color: rgba(48, 106, 255, 0.2);
+    border-color: rgba(48, 106, 255, 0.4);
+    color: #306aff;
+}
+
+/* ── Slider rows ───────────────────────────────────────────────────── */
+
+.qs-slider-row {
+    padding: 4px 8px;
+    margin: 2px 0;
+}
+
+.qs-slider-icon {
+    color: #8ca0c8;
+    font-size: 16px;
+    min-width: 24px;
+}
+
+.qs-slider {
+    margin: 0 4px;
+}
+
+.qs-slider trough {
+    background-color: rgba(14, 18, 36, 0.8);
+    border-radius: 6px;
+    min-height: 8px;
+    border: 1px solid rgba(30, 37, 69, 0.4);
+}
+
+.qs-slider highlight {
+    background-color: #306aff;
+    border-radius: 6px;
+    min-height: 8px;
+}
+
+.qs-slider slider {
+    background-color: #dce6fa;
+    border-radius: 50%;
+    min-width: 16px;
+    min-height: 16px;
+    margin: -4px 0;
+    border: 2px solid #306aff;
+}
+
+.qs-slider-pct {
+    color: #8ca0c8;
+    font-size: 12px;
+    min-width: 36px;
+    font-weight: 500;
+}
+
+/* ── Power profile row ─────────────────────────────────────────────── */
+
+.qs-power-row {
+    padding: 4px 8px;
+}
+
+.qs-row-label {
+    color: #8ca0c8;
+    font-size: 12px;
+    font-weight: 500;
+    min-width: 50px;
+}
+
+.qs-power-btn {
+    min-height: 32px;
+    border-radius: 8px;
+    padding: 4px 12px;
+    background-color: rgba(14, 18, 36, 0.9);
+    color: #8ca0c8;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid rgba(30, 37, 69, 0.5);
+    transition: all 150ms ease;
+}
+
+.qs-power-btn:hover {
+    background-color: rgba(48, 106, 255, 0.12);
+    color: #dce6fa;
+}
+
+.qs-power-btn.active {
+    background-color: rgba(48, 106, 255, 0.2);
+    border-color: rgba(48, 106, 255, 0.4);
+    color: #306aff;
+}
+
+/* ── Bottom buttons ────────────────────────────────────────────────── */
+
+.qs-bottom {
+    padding: 4px 0 0 0;
+    border-top: 1px solid rgba(30, 37, 69, 0.4);
+    margin-top: 4px;
+}
+
+.qs-action-btn {
+    min-height: 32px;
+    border-radius: 8px;
+    padding: 4px 12px;
+    background-color: transparent;
+    color: #8ca0c8;
+    font-size: 12px;
+    font-weight: 500;
+    border: none;
+    transition: all 150ms ease;
+}
+
+.qs-action-btn:hover {
+    background-color: rgba(48, 106, 255, 0.1);
+    color: #dce6fa;
+}
+
+.qs-power-off:hover {
+    background-color: rgba(255, 80, 80, 0.15);
+    color: #ff7070;
+}

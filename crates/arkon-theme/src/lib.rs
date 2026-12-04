@@ -36,3 +36,7 @@ pub fn notify_css() -> &'static str {
 pub fn settings_css() -> &'static str {
     include_str!("css/settings.css")
 }
+
+pub fn quicksettings_css() -> &'static str {
+    include_str!("css/quicksettings.css")
+}

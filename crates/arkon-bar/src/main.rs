@@ -1,9 +1,14 @@
 mod bar;
+mod calendar;
 mod clock;
-mod workspaces;
-mod system;
 mod gaming;
 mod hyprland;
+mod media;
+mod notch;
+mod perf;
+mod quicksettings;
+mod system;
+mod workspaces;
 
 use gtk4::prelude::*;
 

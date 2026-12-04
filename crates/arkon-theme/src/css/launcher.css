@@ -78,3 +78,72 @@
     font-size: 16px;
     margin-top: 60px;
 }
+
+/* ── Category bar ──────────────────────────────────────────────────── */
+
+.category-bar {
+    margin: 12px auto 0 auto;
+    padding: 0 20px;
+}
+
+.category-btn {
+    border-radius: 8px;
+    padding: 6px 16px;
+    background-color: transparent;
+    color: #647aaa;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: all 150ms ease;
+}
+
+.category-btn:hover {
+    background-color: rgba(48, 106, 255, 0.08);
+    color: #8ca0c8;
+}
+
+.category-btn.active {
+    background-color: rgba(48, 106, 255, 0.15);
+    color: #306aff;
+    border-color: rgba(48, 106, 255, 0.3);
+}
+
+/* ── GameMode toggle in launcher ───────────────────────────────────── */
+
+.launch-gamemode {
+    border-radius: 8px;
+    padding: 8px 16px;
+    background-color: rgba(14, 18, 36, 0.95);
+    color: #8ca0c8;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(30, 37, 69, 0.5);
+    min-width: 90px;
+    transition: all 200ms ease;
+}
+
+.launch-gamemode:hover {
+    background-color: rgba(80, 200, 120, 0.08);
+    color: #50c878;
+}
+
+.launch-gamemode.active {
+    background-color: rgba(80, 200, 120, 0.15);
+    color: #50c878;
+    border-color: rgba(80, 200, 120, 0.4);
+}
+
+/* ── App badges ────────────────────────────────────────────────────── */
+
+.app-badge {
+    font-size: 8px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-top: 2px;
+}
+
+.app-badge-game {
+    background-color: rgba(80, 200, 120, 0.15);
+    color: #50c878;
+}

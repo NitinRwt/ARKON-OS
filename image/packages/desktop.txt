@@ -62,6 +62,9 @@ firefox
 # ── Brightness control ──────────────────────────────────────────────────────
 brightnessctl
 
+# ── Media player control (MPRIS CLI) ──────────────────────────────────────
+playerctl
+
 # ── Fonts ───────────────────────────────────────────────────────────────────
 google-noto-emoji-fonts
 liberation-fonts

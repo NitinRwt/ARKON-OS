@@ -9,6 +9,16 @@ use std::rc::Rc;
 use crate::apps::{self, DesktopEntry};
 use crate::search;
 
+const CATEGORIES: &[(&str, &[&str])] = &[
+    ("All", &[]),
+    ("Games", &["Game", "X-Game"]),
+    ("Internet", &["Network", "WebBrowser", "Email", "Chat"]),
+    ("Media", &["AudioVideo", "Audio", "Video", "Graphics", "Photography"]),
+    ("Dev", &["Development", "IDE", "TextEditor", "Debugger"]),
+    ("System", &["System", "Settings", "Utility", "FileManager", "TerminalEmulator"]),
+    ("Office", &["Office", "WordProcessor", "Spreadsheet", "Presentation"]),
+];
+
 pub fn build(app: &gtk4::Application) {
     let provider = gtk4::CssProvider::new();
     provider.load_from_string(arkon_theme::launcher_css());
@@ -35,19 +45,62 @@ pub fn build(app: &gtk4::Application) {
     let overlay = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     overlay.add_css_class("launcher-backdrop");
 
-    // ── Search bar ─────────────────────────────────────────────────────────
-    let search_container = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    search_container.add_css_class("search-container");
-    search_container.set_halign(gtk4::Align::Center);
-    search_container.set_width_request(600);
+    // ── Top bar: search + game mode toggle ────────────────────────────────
+    let top_bar = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
+    top_bar.add_css_class("search-container");
+    top_bar.set_halign(gtk4::Align::Center);
+    top_bar.set_width_request(700);
 
     let search_entry = gtk4::SearchEntry::new();
     search_entry.add_css_class("search-entry");
-    search_entry.set_placeholder_text(Some("Search apps…"));
-    search_container.append(&search_entry);
-    overlay.append(&search_container);
+    search_entry.set_placeholder_text(Some("Search apps\u{2026}"));
+    search_entry.set_hexpand(true);
+    top_bar.append(&search_entry);
 
-    // ── App grid ───────────────────────────────────────────────────────────
+    let gamemode_btn = gtk4::Button::with_label("GAME OFF");
+    gamemode_btn.add_css_class("launch-gamemode");
+    gamemode_btn.set_tooltip_text(Some("Toggle GameMode"));
+    if is_gamemode_active() {
+        gamemode_btn.set_label("GAME ON");
+        gamemode_btn.add_css_class("active");
+    }
+    gamemode_btn.connect_clicked(|btn| {
+        let active = is_gamemode_active();
+        if active {
+            let _ = Command::new("gamemoded").arg("-r").spawn();
+            btn.set_label("GAME OFF");
+            btn.remove_css_class("active");
+        } else {
+            let _ = Command::new("gamemoded").arg("-d").spawn();
+            btn.set_label("GAME ON");
+            btn.add_css_class("active");
+        }
+    });
+    top_bar.append(&gamemode_btn);
+
+    overlay.append(&top_bar);
+
+    // ── Category tabs ─────────────────────────────────────────────────────
+    let cat_bar = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
+    cat_bar.add_css_class("category-bar");
+    cat_bar.set_halign(gtk4::Align::Center);
+
+    let active_category: Rc<RefCell<usize>> = Rc::new(RefCell::new(0));
+    let category_buttons: Rc<RefCell<Vec<gtk4::Button>>> = Rc::new(RefCell::new(Vec::new()));
+
+    for (i, (name, _)) in CATEGORIES.iter().enumerate() {
+        let btn = gtk4::Button::with_label(name);
+        btn.add_css_class("category-btn");
+        if i == 0 {
+            btn.add_css_class("active");
+        }
+        cat_bar.append(&btn);
+        category_buttons.borrow_mut().push(btn);
+    }
+
+    overlay.append(&cat_bar);
+
+    // ── App grid ──────────────────────────────────────────────────────────
     let scroll = gtk4::ScrolledWindow::builder()
         .vexpand(true)
         .hscrollbar_policy(gtk4::PolicyType::Never)
@@ -74,25 +127,57 @@ pub fn build(app: &gtk4::Application) {
     scroll.set_child(Some(&flow));
     overlay.append(&scroll);
 
-    // ── Search filtering ───────────────────────────────────────────────────
+    // ── Category filtering ────────────────────────────────────────────────
+    for (i, btn) in category_buttons.borrow().iter().enumerate() {
+        let entries = entries.clone();
+        let widgets = entry_widgets.clone();
+        let active = active_category.clone();
+        let buttons = category_buttons.clone();
+        let search = search_entry.clone();
+
+        btn.connect_clicked(move |_| {
+            *active.borrow_mut() = i;
+            for (j, b) in buttons.borrow().iter().enumerate() {
+                if j == i {
+                    b.add_css_class("active");
+                } else {
+                    b.remove_css_class("active");
+                }
+            }
+            apply_filter(&entries, &widgets.borrow(), &search.text(), i);
+        });
+    }
+
+    // ── Search filtering ──────────────────────────────────────────────────
     let filter_entries = entries.clone();
     let filter_flow = flow.clone();
     let filter_widgets = entry_widgets.clone();
+    let filter_active = active_category.clone();
     search_entry.connect_search_changed(move |entry| {
         let query = entry.text().to_string();
-        let matched = search::filter(&filter_entries, &query);
+        let cat_idx = *filter_active.borrow();
         let widgets = filter_widgets.borrow();
-        for (i, w) in widgets.iter().enumerate() {
-            w.set_visible(matched.contains(&i));
-        }
-        if let Some(&first) = matched.first() {
-            if let Some(w) = widgets.get(first) {
-                filter_flow.select_child(w);
+
+        if query.is_empty() {
+            apply_filter(&filter_entries, &widgets, "", cat_idx);
+        } else {
+            let matched = search::filter(&filter_entries, &query);
+            for (i, w) in widgets.iter().enumerate() {
+                let in_search = matched.contains(&i);
+                let in_cat = matches_category(&filter_entries[i], cat_idx);
+                w.set_visible(in_search && in_cat);
+            }
+            if let Some(&first) = matched.first() {
+                if let Some(w) = widgets.get(first) {
+                    if w.is_visible() {
+                        filter_flow.select_child(w);
+                    }
+                }
             }
         }
     });
 
-    // ── Activation: launch app ─────────────────────────────────────────────
+    // ── Activation: launch app ────────────────────────────────────────────
     let activate_entries = entries.clone();
     let activate_window = window.clone();
     flow.connect_child_activated(move |_, child| {
@@ -103,7 +188,7 @@ pub fn build(app: &gtk4::Application) {
         }
     });
 
-    // ── Escape to close ────────────────────────────────────────────────────
+    // ── Escape to close ───────────────────────────────────────────────────
     let esc_window = window.clone();
     let key_ctrl = gtk4::EventControllerKey::new();
     key_ctrl.connect_key_pressed(move |_, key, _, _| {
@@ -119,6 +204,37 @@ pub fn build(app: &gtk4::Application) {
     window.set_child(Some(&overlay));
     search_entry.grab_focus();
     window.present();
+}
+
+fn apply_filter(
+    entries: &[DesktopEntry],
+    widgets: &[gtk4::FlowBoxChild],
+    query: &str,
+    cat_idx: usize,
+) {
+    if query.is_empty() {
+        for (i, w) in widgets.iter().enumerate() {
+            w.set_visible(matches_category(&entries[i], cat_idx));
+        }
+    } else {
+        let matched = search::filter(entries, query);
+        for (i, w) in widgets.iter().enumerate() {
+            let in_search = matched.contains(&i);
+            let in_cat = matches_category(&entries[i], cat_idx);
+            w.set_visible(in_search && in_cat);
+        }
+    }
+}
+
+fn matches_category(entry: &DesktopEntry, cat_idx: usize) -> bool {
+    if cat_idx == 0 {
+        return true;
+    }
+    let (_, cat_keys) = CATEGORIES[cat_idx];
+    entry
+        .categories
+        .iter()
+        .any(|c| cat_keys.iter().any(|k| c == k))
 }
 
 fn make_app_item(entry: &DesktopEntry) -> gtk4::FlowBoxChild {
@@ -151,6 +267,14 @@ fn make_app_item(entry: &DesktopEntry) -> gtk4::FlowBoxChild {
         vbox.set_tooltip_text(Some(&entry.comment));
     }
 
+    // Show game badge for games
+    if entry.categories.iter().any(|c| c == "Game" || c == "X-Game") {
+        let badge = gtk4::Label::new(Some("GAME"));
+        badge.add_css_class("app-badge");
+        badge.add_css_class("app-badge-game");
+        vbox.append(&badge);
+    }
+
     let child = gtk4::FlowBoxChild::new();
     child.set_child(Some(&vbox));
     child
@@ -163,16 +287,23 @@ fn launch_app(entry: &DesktopEntry) {
     }
     tracing::info!(app = %entry.name, exec = %entry.exec, "launching");
 
-    let mut cmd = Command::new(parts[0]);
-    if parts.len() > 1 {
-        cmd.args(&parts[1..]);
-    }
-
     if entry.terminal {
         let mut term = Command::new("foot");
         term.arg("-e").args(&parts);
         let _ = term.spawn();
     } else {
+        let mut cmd = Command::new(parts[0]);
+        if parts.len() > 1 {
+            cmd.args(&parts[1..]);
+        }
         let _ = cmd.spawn();
     }
+}
+
+fn is_gamemode_active() -> bool {
+    Command::new("gamemoded")
+        .arg("-s")
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).contains("active"))
+        .unwrap_or(false)
 }

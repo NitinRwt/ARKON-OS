@@ -78,3 +78,51 @@
 .notification.urgency-low {
     border-left-color: #647aaa;
 }
+
+/* ── Media notification ────────────────────────────────────────────── */
+
+.notification-media {
+    border-left-color: #c77dff;
+    padding: 10px 12px;
+}
+
+.notification-media:hover {
+    border-left-color: #d9a0ff;
+}
+
+.media-notif-art {
+    background-color: rgba(48, 106, 255, 0.1);
+    border-radius: 8px;
+    min-width: 56px;
+    min-height: 56px;
+}
+
+.media-notif-picture {
+    border-radius: 8px;
+}
+
+.media-notif-icon {
+    color: #c77dff;
+    font-size: 24px;
+    padding: 14px;
+}
+
+/* ── Progress bar ──────────────────────────────────────────────────── */
+
+.notification-progress {
+    min-height: 4px;
+    border-radius: 2px;
+    margin-top: 6px;
+}
+
+.notification-progress trough {
+    background-color: rgba(14, 18, 36, 0.8);
+    border-radius: 2px;
+    min-height: 4px;
+}
+
+.notification-progress progress {
+    background-color: #306aff;
+    border-radius: 2px;
+    min-height: 4px;
+}

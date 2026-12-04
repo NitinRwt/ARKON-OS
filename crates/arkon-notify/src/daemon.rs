@@ -15,6 +15,11 @@ pub struct Notification {
     pub actions: Vec<String>,
     pub urgency: Urgency,
     pub timeout: i32,
+    pub category: Option<String>,
+    pub desktop_entry: Option<String>,
+    pub image_path: Option<String>,
+    pub progress: Option<i32>,
+    pub is_media: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -68,6 +73,32 @@ impl NotificationServer {
             })
             .unwrap_or(Urgency::Normal);
 
+        let category = hints
+            .get("category")
+            .and_then(|v| String::try_from(v.clone()).ok());
+
+        let desktop_entry = hints
+            .get("desktop-entry")
+            .and_then(|v| String::try_from(v.clone()).ok());
+
+        let image_path = hints
+            .get("image-path")
+            .and_then(|v| String::try_from(v.clone()).ok());
+
+        let progress = hints
+            .get("value")
+            .and_then(|v| <i32>::try_from(v).ok());
+
+        let is_media = category.as_deref() == Some("x-gnome.music")
+            || category.as_deref() == Some("music")
+            || desktop_entry.as_deref().map(|e| {
+                e.contains("spotify") || e.contains("firefox") || e.contains("chromium")
+                    || e.contains("vlc") || e.contains("rhythmbox") || e.contains("lollypop")
+                    || e.contains("amberol") || e.contains("elisa")
+            }).unwrap_or(false)
+            || app_name.to_lowercase().contains("spotify")
+            || app_name.to_lowercase().contains("music");
+
         let notif = Notification {
             id,
             app_name: app_name.into(),
@@ -77,6 +108,11 @@ impl NotificationServer {
             actions,
             urgency,
             timeout: expire_timeout,
+            category,
+            desktop_entry,
+            image_path,
+            progress,
+            is_media,
         };
 
         tracing::info!(
