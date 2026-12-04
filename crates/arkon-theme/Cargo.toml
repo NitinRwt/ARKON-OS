@@ -1,0 +1,7 @@
+[package]
+name    = "arkon-theme"
+version = "0.1.0"
+edition = "2021"
+description = "Shared visual identity constants and CSS for the ARKON shell"
+
+[dependencies]

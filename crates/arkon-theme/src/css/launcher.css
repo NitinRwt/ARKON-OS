@@ -1,0 +1,80 @@
+.launcher-backdrop {
+    background-color: rgba(4, 5, 12, 0.85);
+}
+
+.search-container {
+    margin: 80px auto 0 auto;
+    padding: 0 20px;
+}
+
+.search-entry {
+    background-color: rgba(14, 18, 38, 0.95);
+    border: 2px solid rgba(48, 106, 255, 0.3);
+    border-radius: 12px;
+    color: #dce6fa;
+    font-size: 20px;
+    padding: 14px 24px;
+    min-height: 24px;
+    caret-color: #306aff;
+    transition: border-color 200ms ease;
+}
+
+.search-entry:focus {
+    border-color: #306aff;
+    outline: none;
+}
+
+.search-entry placeholder {
+    color: #647aaa;
+}
+
+.app-grid {
+    margin: 24px auto;
+    padding: 0 60px;
+}
+
+.app-item {
+    background-color: transparent;
+    border-radius: 12px;
+    padding: 16px 8px;
+    min-width: 100px;
+    min-height: 90px;
+    border: none;
+    transition: all 150ms ease;
+}
+
+.app-item:hover {
+    background-color: rgba(48, 106, 255, 0.1);
+}
+
+.app-item:focus {
+    background-color: rgba(48, 106, 255, 0.15);
+    outline: 2px solid rgba(48, 106, 255, 0.3);
+    outline-offset: -2px;
+}
+
+.app-icon {
+    margin-bottom: 8px;
+}
+
+.app-name {
+    color: #dce6fa;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.category-label {
+    color: #647aaa;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 8px 16px;
+    margin-top: 16px;
+}
+
+.no-results {
+    color: #647aaa;
+    font-size: 16px;
+    margin-top: 60px;
+}

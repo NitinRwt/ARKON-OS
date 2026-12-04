@@ -1,28 +1,43 @@
 #!/usr/bin/env bash
-# Runs once on first KDE login to apply ARKON theme settings.
+# Runs once on first ARKON Shell login to apply initial settings.
 set -euo pipefail
 
 MARKER="${HOME}/.config/arkon-first-run"
 [[ -f "${MARKER}" ]] && exit 0
 
-# Apply color scheme
-plasma-apply-colorscheme ArkonDark 2>/dev/null || true
+# Ensure Hyprland config directory exists
+mkdir -p "${HOME}/.config/hypr"
 
-# Apply Breeze Dark look-and-feel as base (closest to macOS clean dark)
-plasma-apply-lookandfeel --apply org.kde.breezedark.desktop 2>/dev/null || true
+# If arkon-session hasn't generated a config yet, copy the system default
+if [[ ! -f "${HOME}/.config/hypr/hyprland.conf" ]]; then
+    cp /etc/skel/.config/hypr/hyprland.conf "${HOME}/.config/hypr/hyprland.conf"
+fi
 
-# Apply wallpaper
-plasma-apply-wallpaperimage /usr/share/wallpapers/arkon/contents/images/3840x2160.svg 2>/dev/null || true
+# Set GTK theme to dark
+mkdir -p "${HOME}/.config/gtk-4.0"
+cat > "${HOME}/.config/gtk-4.0/settings.ini" << 'EOF'
+[Settings]
+gtk-application-prefer-dark-theme=1
+gtk-icon-theme-name=Papirus-Dark
+EOF
 
-# Set icon theme to Papirus-Dark
-kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark 2>/dev/null || true
+mkdir -p "${HOME}/.config/gtk-3.0"
+cat > "${HOME}/.config/gtk-3.0/settings.ini" << 'EOF'
+[Settings]
+gtk-application-prefer-dark-theme=1
+gtk-icon-theme-name=Papirus-Dark
+gtk-font-name=Noto Sans 10
+EOF
 
-# Enable blur effect
-kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true 2>/dev/null || true
+# Set cursor theme
+mkdir -p "${HOME}/.icons/default"
+cat > "${HOME}/.icons/default/index.theme" << 'EOF'
+[Icon Theme]
+Inherits=Adwaita
+EOF
 
-# Reload KWin and Plasma config
-qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
-qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.refreshCurrentShell 2>/dev/null || true
+# Enable Flatpak Flathub repo for the user (if not already present)
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
 # Mark done
 touch "${MARKER}"

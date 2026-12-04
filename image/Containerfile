@@ -60,7 +60,9 @@ COPY image/rootfs/usr/lib/bootc/kargs.d/arkon-base.conf \
      /usr/lib/bootc/kargs.d/arkon-base.conf
 
 # ── Stage 2: desktop ──────────────────────────────────────────────────────────
-# KDE Plasma 6.8 on Wayland, PipeWire audio, Flatpak.
+# ARKON Shell on Hyprland (Wayland compositor), PipeWire audio, Flatpak.
+# All visible UI surfaces (bar, launcher, notifications, settings) are ARKON's
+# own Rust/GTK4 components; Hyprland manages windows and compositing underneath.
 
 FROM base AS desktop
 
@@ -70,14 +72,12 @@ RUN dnf install -y --skip-unavailable \
     && dnf clean all \
     && rm -f /tmp/packages-desktop.txt
 
-# @kde-desktop-environment already enables plasmalogin.service (the F45 display
-# manager service) via its post-install scriptlet. No explicit enable needed.
-# Disable the automatic console-login that fedora-bootc ships by default —
-# ARKON requires authentication.
-RUN systemctl disable getty@tty1.service || true
+# Enable SDDM display manager and disable auto-console-login.
+RUN systemctl enable sddm.service || true && \
+    systemctl disable getty@tty1.service || true
 
 # ── ARKON branding assets ─────────────────────────────────────────────────────
-# Copy Plymouth boot theme, SDDM login theme, KDE defaults, wallpaper.
+# Copy Plymouth boot theme, SDDM login theme, Hyprland defaults, wallpaper.
 COPY image/rootfs/ /
 
 # Convert SVG logo to PNG for Plymouth (Plymouth script module needs raster img)
@@ -87,12 +87,12 @@ RUN rsvg-convert -w 400 -h 120 \
     && rm /usr/share/plymouth/themes/arkon/logo.svg
 
 # Register and activate ARKON Plymouth theme.
-# Do NOT run dracut here: there is no running kernel inside a container build,
-# so dracut either fails silently (|| true) or writes a truncated initramfs that
-# corrupts the bootc-image-builder manifest step (cpio: premature end of archive).
-# dracut runs on the target system during bootc deployment and picks up the theme
-# files and plymouthd.conf from the installed image at that point.
 RUN plymouth-set-default-theme arkon
+
+# Convert wallpaper SVG to PNG for swaybg (raster only)
+RUN rsvg-convert -w 3840 -h 2160 \
+    /usr/share/wallpapers/arkon/contents/images/3840x2160.svg \
+    -o /usr/share/wallpapers/arkon/contents/images/3840x2160.png || true
 
 # Fix permissions on the first-run script
 RUN chmod +x /usr/libexec/arkon-first-run.sh

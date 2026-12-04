@@ -1,0 +1,96 @@
+.bar {
+    background-color: rgba(8, 10, 22, 0.92);
+    border-bottom: 1px solid rgba(30, 37, 69, 0.6);
+    padding: 0 8px;
+    min-height: 36px;
+}
+
+.bar-left,
+.bar-center,
+.bar-right {
+    padding: 0 4px;
+}
+
+.workspace-btn {
+    min-width: 28px;
+    min-height: 28px;
+    border-radius: 6px;
+    margin: 4px 2px;
+    padding: 0;
+    background-color: transparent;
+    color: #8ca0c8;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    transition: all 150ms ease;
+}
+
+.workspace-btn:hover {
+    background-color: rgba(48, 106, 255, 0.15);
+    color: #dce6fa;
+}
+
+.workspace-btn.active {
+    background-color: #306aff;
+    color: #ffffff;
+}
+
+.workspace-btn.occupied {
+    color: #dce6fa;
+}
+
+.clock-label {
+    color: #dce6fa;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0 12px;
+}
+
+.system-indicator {
+    min-width: 28px;
+    min-height: 28px;
+    border-radius: 6px;
+    margin: 4px 1px;
+    padding: 0 6px;
+    background-color: transparent;
+    color: #8ca0c8;
+    font-size: 12px;
+    border: none;
+    transition: all 150ms ease;
+}
+
+.system-indicator:hover {
+    background-color: rgba(48, 106, 255, 0.15);
+    color: #dce6fa;
+}
+
+.gaming-toggle {
+    min-width: 28px;
+    min-height: 28px;
+    border-radius: 6px;
+    margin: 4px 2px;
+    padding: 0 8px;
+    background-color: transparent;
+    color: #8ca0c8;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: all 150ms ease;
+}
+
+.gaming-toggle:hover {
+    background-color: rgba(80, 200, 120, 0.1);
+    color: #50c878;
+}
+
+.gaming-toggle.active {
+    background-color: rgba(80, 200, 120, 0.15);
+    color: #50c878;
+    border-color: rgba(80, 200, 120, 0.3);
+}
+
+.separator {
+    background-color: rgba(30, 37, 69, 0.5);
+    min-width: 1px;
+    margin: 8px 4px;
+}

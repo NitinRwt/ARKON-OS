@@ -1,77 +1,87 @@
-# ARKON desktop stage packages — KDE Plasma 6.8 on Wayland
-# Fedora 45 ships Plasma 6.8.2. X11 session is not installed; Xwayland for
-# compatibility apps.
+# ARKON desktop stage packages — Hyprland + ARKON Shell
+# Replaces KDE Plasma. All visible UI surfaces are ARKON's own Rust/GTK4
+# components; Hyprland handles compositing and window management underneath.
 
-# KDE Plasma desktop group (pulls in plasma-workspace, kwin, etc.)
-@kde-desktop-environment
-
-# Wayland session support
-plasma-wayland-protocols
-kwayland
+# ── Wayland compositor ──────────────────────────────────────────────────────
+hyprland
 xorg-x11-server-Xwayland
 
-# Display manager
-sddm
-sddm-kcm
+# ── ARKON Shell dependencies (GTK4 layer-shell for bar/launcher/notify) ────
+gtk4
+gtk4-layer-shell
 
-# Audio — PipeWire stack
+# ── Wallpaper / lock screen ─────────────────────────────────────────────────
+swaybg
+swaylock
+
+# ── Screenshot / clipboard ──────────────────────────────────────────────────
+grim
+slurp
+wl-clipboard
+
+# ── Display manager (SDDM, already themed) ─────────────────────────────────
+sddm
+
+# ── Portal integration ─────────────────────────────────────────────────────
+xdg-desktop-portal
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+
+# ── Audio — PipeWire stack ──────────────────────────────────────────────────
 pipewire
 pipewire-pulseaudio
 pipewire-alsa
 pipewire-jack-audio-connection-kit
 wireplumber
-qpwgraph
 
-# Bluetooth integration
-bluedevil
+# ── Bluetooth ───────────────────────────────────────────────────────────────
+bluez
+bluez-tools
 
-# Network management in Plasma
-plasma-nm
+# ── Network ─────────────────────────────────────────────────────────────────
+NetworkManager
+network-manager-applet
 
-# Printing
-cups
-plasma-print-manager
+# ── Authentication agent ────────────────────────────────────────────────────
+polkit-gnome
 
-# File manager
-dolphin
-ark
-filelight
+# ── Terminal emulator ───────────────────────────────────────────────────────
+foot
 
-# Media
-haruna
-# Flameshot for screenshots (Spectacle is the KDE default)
-spectacle
+# ── File manager ────────────────────────────────────────────────────────────
+thunar
+thunar-archive-plugin
+thunar-volman
 
-# Browser (Fedora provides Firefox as a base; full app via Flatpak)
+# ── Browser ─────────────────────────────────────────────────────────────────
 firefox
 
-# Fonts — extended set for the desktop
+# ── Brightness control ──────────────────────────────────────────────────────
+brightnessctl
+
+# ── Fonts ───────────────────────────────────────────────────────────────────
 google-noto-emoji-fonts
 liberation-fonts
 google-noto-cjk-fonts-common
+google-noto-sans-fonts
 
-# Accessibility
+# ── Accessibility ───────────────────────────────────────────────────────────
 at-spi2-core
 
-# Theming — base KDE
-breeze-icon-theme
-plasma-breeze
-kde-gtk-config
+# ── Theming / icons ─────────────────────────────────────────────────────────
+papirus-icon-theme
 
-# ARKON branding — boot animation, login screen, macOS-style desktop
+# ── Plymouth boot animation ────────────────────────────────────────────────
 plymouth
 plymouth-scripts
 plymouth-plugin-script
-papirus-icon-theme
-kvantum
-kvantum-themes
-plasma-systemmonitor
 
-# Flatpak (user scope; no system Flatpaks in the image)
+# ── Flatpak ─────────────────────────────────────────────────────────────────
 flatpak
-xdg-desktop-portal
-xdg-desktop-portal-kde
 
-# Hardware support
+# ── Hardware support ────────────────────────────────────────────────────────
 upower
 power-profiles-daemon
+
+# ── SVG rendering (branding assets) ────────────────────────────────────────
+librsvg2-tools

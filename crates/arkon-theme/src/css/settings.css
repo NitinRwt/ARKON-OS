@@ -1,0 +1,157 @@
+window {
+    background-color: #080a16;
+}
+
+.sidebar {
+    background-color: #0a0d1c;
+    border-right: 1px solid rgba(30, 37, 69, 0.6);
+    min-width: 220px;
+    padding: 8px 0;
+}
+
+.sidebar-item {
+    padding: 10px 20px;
+    margin: 2px 8px;
+    border-radius: 8px;
+    background-color: transparent;
+    color: #8ca0c8;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    transition: all 150ms ease;
+}
+
+.sidebar-item:hover {
+    background-color: rgba(48, 106, 255, 0.08);
+    color: #dce6fa;
+}
+
+.sidebar-item.active {
+    background-color: rgba(48, 106, 255, 0.15);
+    color: #dce6fa;
+}
+
+.sidebar-header {
+    color: #647aaa;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 16px 20px 6px 20px;
+}
+
+.content-area {
+    padding: 32px;
+    background-color: #080a16;
+}
+
+.page-title {
+    color: #dce6fa;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 24px;
+}
+
+.section-title {
+    color: #dce6fa;
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 20px;
+    margin-bottom: 12px;
+}
+
+.setting-row {
+    background-color: rgba(14, 18, 38, 0.6);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 8px;
+}
+
+.setting-label {
+    color: #dce6fa;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.setting-description {
+    color: #647aaa;
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.setting-value {
+    color: #8ca0c8;
+    font-size: 13px;
+}
+
+switch {
+    min-width: 48px;
+    min-height: 24px;
+}
+
+switch slider {
+    min-width: 20px;
+    min-height: 20px;
+    border-radius: 10px;
+    background-color: #dce6fa;
+}
+
+switch:checked {
+    background-color: #306aff;
+}
+
+switch:not(:checked) {
+    background-color: #1e2545;
+}
+
+scale trough {
+    background-color: #1e2545;
+    border-radius: 4px;
+    min-height: 6px;
+}
+
+scale trough highlight {
+    background-color: #306aff;
+    border-radius: 4px;
+}
+
+scale slider {
+    background-color: #dce6fa;
+    border-radius: 8px;
+    min-width: 16px;
+    min-height: 16px;
+}
+
+dropdown {
+    background-color: #161c34;
+    color: #dce6fa;
+    border: 1px solid #1e2545;
+    border-radius: 8px;
+    padding: 6px 12px;
+}
+
+dropdown:hover {
+    border-color: #306aff;
+}
+
+.about-logo {
+    margin: 32px 0 16px 0;
+}
+
+.about-title {
+    color: #dce6fa;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.about-version {
+    color: #8ca0c8;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.about-info-row {
+    color: #8ca0c8;
+    font-size: 13px;
+    padding: 6px 0;
+}

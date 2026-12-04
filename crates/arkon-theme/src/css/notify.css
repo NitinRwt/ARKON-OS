@@ -1,0 +1,80 @@
+.notification {
+    background-color: rgba(14, 18, 38, 0.95);
+    border: 1px solid rgba(30, 37, 69, 0.8);
+    border-left: 3px solid #306aff;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 8px 12px;
+    min-width: 320px;
+    max-width: 400px;
+    transition: all 200ms ease;
+}
+
+.notification:hover {
+    border-left-color: #4da6ff;
+    background-color: rgba(14, 18, 38, 1.0);
+}
+
+.notification-summary {
+    color: #dce6fa;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.notification-body {
+    color: #8ca0c8;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.notification-app {
+    color: #647aaa;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.notification-close {
+    min-width: 20px;
+    min-height: 20px;
+    border-radius: 10px;
+    padding: 0;
+    margin: 0;
+    background-color: transparent;
+    color: #647aaa;
+    font-size: 14px;
+    border: none;
+    transition: all 150ms ease;
+}
+
+.notification-close:hover {
+    background-color: rgba(255, 100, 100, 0.15);
+    color: #ff6464;
+}
+
+.notification-action {
+    background-color: rgba(48, 106, 255, 0.15);
+    color: #4da6ff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    margin: 4px 4px 0 0;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 150ms ease;
+}
+
+.notification-action:hover {
+    background-color: rgba(48, 106, 255, 0.25);
+    color: #ffffff;
+}
+
+.notification.urgency-critical {
+    border-left-color: #ff6464;
+}
+
+.notification.urgency-low {
+    border-left-color: #647aaa;
+}

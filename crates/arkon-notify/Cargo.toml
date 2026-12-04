@@ -1,0 +1,14 @@
+[package]
+name    = "arkon-notify"
+version = "0.1.0"
+edition = "2021"
+description = "ARKON notification daemon — freedesktop notifications with ARKON styling"
+
+[dependencies]
+arkon-theme = { path = "../arkon-theme" }
+gtk4             = { workspace = true }
+gtk4-layer-shell = { workspace = true }
+tokio      = { workspace = true }
+zbus       = { workspace = true }
+tracing    = { workspace = true }
+tracing-subscriber = { workspace = true }

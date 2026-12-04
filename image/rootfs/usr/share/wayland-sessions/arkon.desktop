@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=ARKON Shell
+Comment=ARKON desktop environment (Hyprland compositor)
+Exec=arkon-session
+Type=Application
+DesktopNames=Hyprland

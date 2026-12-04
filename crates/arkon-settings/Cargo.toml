@@ -1,0 +1,13 @@
+[package]
+name    = "arkon-settings"
+version = "0.1.0"
+edition = "2021"
+description = "ARKON system settings panel — display, audio, network, gaming configuration"
+
+[dependencies]
+arkon-theme = { path = "../arkon-theme" }
+gtk4       = { workspace = true }
+serde_json = { workspace = true }
+tokio      = { workspace = true }
+tracing    = { workspace = true }
+tracing-subscriber = { workspace = true }
