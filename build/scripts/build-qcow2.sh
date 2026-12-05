@@ -64,6 +64,7 @@ podman run \
     bootc install to-disk \
         --generic-image \
         --skip-fetch-check \
+        --root-fs-type xfs \
         "${LOOP}" \
     2>&1 | tee "${LOG_FILE}"
 
