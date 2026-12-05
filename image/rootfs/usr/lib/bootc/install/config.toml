@@ -1,2 +1,2 @@
-[install]
-root-fs-type = "xfs"
+[install.filesystem.root]
+type = "xfs"
