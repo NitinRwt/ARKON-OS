@@ -80,6 +80,17 @@ RUN systemctl enable sddm.service || true && \
 # Copy Plymouth boot theme, SDDM login theme, Hyprland defaults, wallpaper.
 COPY image/rootfs/ /
 
+# Strip Windows CRLF line endings from all text config/scripts.
+# Git on Windows may convert LF→CRLF; PAM, shell, and .desktop parsers break on \r.
+RUN find /etc/pam.d /etc/sddm.conf.d /etc/skel \
+         /usr/share/wayland-sessions /usr/share/sddm \
+         /usr/libexec /usr/bin/arkon-session \
+         /usr/share/plymouth/themes/arkon \
+    -type f 2>/dev/null | xargs sed -i 's/\r$//' 2>/dev/null || true
+
+# Make session launcher executable
+RUN chmod +x /usr/bin/arkon-session
+
 # Convert SVG logo to PNG for Plymouth (Plymouth script module needs raster img)
 RUN rsvg-convert -w 400 -h 120 \
     /usr/share/plymouth/themes/arkon/logo.svg \

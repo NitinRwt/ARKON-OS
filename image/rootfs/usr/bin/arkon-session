@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# arkon-session — SDDM calls this to start the ARKON desktop session.
+# Sets up the Wayland environment, runs first-login tasks, then exec's Hyprland.
+set -euo pipefail
+
+# ── Environment ────────────────────────────────────────────────────────────
+export XDG_CURRENT_DESKTOP=Hyprland
+export XDG_SESSION_TYPE=wayland
+export XDG_SESSION_DESKTOP=arkon
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+export SDL_VIDEODRIVER="wayland,x11"
+export GDK_BACKEND="wayland,x11"
+export CLUTTER_BACKEND=wayland
+export XCURSOR_THEME=Adwaita
+export XCURSOR_SIZE=24
+
+# ── First-run setup ────────────────────────────────────────────────────────
+if [[ -x /usr/libexec/arkon-first-run.sh ]]; then
+    /usr/libexec/arkon-first-run.sh || true
+fi
+
+# ── Hyprland config ────────────────────────────────────────────────────────
+HYPR_CONF="${HOME}/.config/hypr/hyprland.conf"
+if [[ ! -f "${HYPR_CONF}" ]]; then
+    mkdir -p "${HOME}/.config/hypr"
+    cp /etc/skel/.config/hypr/hyprland.conf "${HYPR_CONF}"
+fi
+
+# ── XDG portals ────────────────────────────────────────────────────────────
+mkdir -p "${HOME}/.config/xdg-desktop-portal"
+cat > "${HOME}/.config/xdg-desktop-portal/hyprland-portals.conf" << 'PORTAL'
+[preferred]
+default=hyprland;gtk
+org.freedesktop.impl.portal.FileChooser=gtk
+PORTAL
+
+# ── Launch compositor ──────────────────────────────────────────────────────
+exec Hyprland -c "${HYPR_CONF}"

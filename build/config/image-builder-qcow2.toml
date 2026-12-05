@@ -2,9 +2,10 @@
 # Used by: build/scripts/build-qcow2.sh
 #
 # Produces a QCOW2 disk image that boots directly in QEMU.
-# Passwordless login — SDDM auto-login is enabled.
+# SDDM auto-login is enabled — the password is only used by bib to create
+# a valid user account; the user never types it.
 
 [[customizations.user]]
 name = "arkon"
-password = ""
+password = "arkon"
 groups = ["wheel"]

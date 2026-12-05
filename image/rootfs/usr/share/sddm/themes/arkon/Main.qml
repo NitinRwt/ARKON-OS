@@ -132,7 +132,7 @@ Rectangle {
                     id: loginArea
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: sddm.login(userModel.lastUser || "arkon", "", root.sessionIndex)
+                    onClicked: sddm.login(userModel.lastUser || "arkon", "arkon", root.sessionIndex)
                 }
             }
 
@@ -179,5 +179,5 @@ Rectangle {
         }
     }
 
-    Component.onCompleted: sddm.login(userModel.lastUser || "arkon", "", root.sessionIndex)
+    Component.onCompleted: sddm.login(userModel.lastUser || "arkon", "arkon", root.sessionIndex)
 }
