@@ -2,9 +2,12 @@
 # One package per line; comments and blank lines are ignored by build scripts.
 # Edit this file to add/remove base packages; never scatter dnf calls in scripts.
 
-# Update tooling
-bootc
-bootupd
+# EFI bootloader — bootupd (shipped in the base image) probes for these;
+# missing packages cause a segfault during qcow2 generation.
+grub2-efi-x64
+shim-x64
+grub2-tools
+efibootmgr
 
 # Health-check and rollback
 greenboot
