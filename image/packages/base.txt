@@ -2,12 +2,9 @@
 # One package per line; comments and blank lines are ignored by build scripts.
 # Edit this file to add/remove base packages; never scatter dnf calls in scripts.
 
-# EFI bootloader — bootupd (shipped in the base image) probes for these;
-# missing packages cause a segfault during qcow2 generation.
-grub2-efi-x64
-shim-x64
-grub2-tools
-efibootmgr
+# bootc and bootupd are shipped in the fedora-bootc base image.
+# Do NOT add them here — reinstalling from repos can cause version
+# conflicts with bootc-image-builder.
 
 # Health-check and rollback
 greenboot

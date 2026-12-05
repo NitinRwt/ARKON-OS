@@ -72,6 +72,13 @@ RUN dnf install -y --skip-unavailable \
     && dnf clean all \
     && rm -f /tmp/packages-desktop.txt
 
+# Create the ARKON desktop user.
+# bootc install to-disk (the qcow2 path) needs the user baked into the image.
+# bootc-image-builder (ISO path) can override via its TOML [[customizations.user]].
+RUN useradd -m -G wheel -s /bin/bash arkon && \
+    echo "arkon:arkon" | chpasswd && \
+    echo "arkon ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/arkon
+
 # Enable SDDM display manager and disable auto-console-login.
 RUN systemctl enable sddm.service || true && \
     systemctl disable getty@tty1.service || true
