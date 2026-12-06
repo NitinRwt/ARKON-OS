@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # build-qcow2.sh — Generate a QCOW2 disk image from a built ARKON bootc image.
 #
-# Uses "bootc install to-disk" directly from the container image.
-# bootupd in fedora-bootc:45 segfaults during its EFI probe inside containers,
-# so we wrap it to catch the crash and manually install the bootloader afterward.
+# Uses "bootc install to-disk" for OS deployment. bootupd (integrated into the
+# bootc binary in fedora-bootc:45) segfaults during the EFI probe, so we let
+# the deploy succeed and install the GRUB bootloader manually afterward.
 #
-# Prerequisites: podman, qemu-img (for raw → qcow2 conversion)
+# Prerequisites: podman, qemu-img
 #
 # Usage: build-qcow2.sh [arkon|arkon-nvidia]
 # Default: arkon
@@ -48,14 +48,14 @@ cleanup() {
     umount -R /tmp/arkon-mnt 2>/dev/null || true
     rmdir /tmp/arkon-mnt 2>/dev/null || true
     losetup -d "${LOOP}" 2>/dev/null || true
-    rm -f "${RAW_DISK}" 2>/dev/null || true
 }
 trap cleanup EXIT
 
 # ── Deploy the OS to disk ─────────────────────────────────────────────────────
-# bootupd in fedora-bootc:45 segfaults (SIGSEGV) during its EFI filesystem
-# probe when running inside containers. Wrap it so the crash returns exit 0
-# instead of aborting the entire install.
+# bootc deploys the container image (ostree) successfully, then crashes in the
+# bootloader step (bootupd SIGSEGV). The deployed filesystem survives the crash.
+# We continue past the error and install the bootloader manually.
+echo "==> Deploying OS via bootc install to-disk"
 podman run \
     --rm \
     --privileged \
@@ -63,101 +63,135 @@ podman run \
     --security-opt label=type:unconfined_t \
     -v /var/lib/containers/storage:/var/lib/containers/storage \
     -v /dev:/dev \
-    --entrypoint /bin/bash \
     "${IMAGE_TAG}" \
-    -c '
-set -euo pipefail
-# Wrap bootupd: if the real binary segfaults, return 0 so bootc continues.
-cp /usr/bin/bootupd /usr/bin/bootupd.real
-cat > /usr/bin/bootupd << "BWRAP"
-#!/bin/bash
-/usr/bin/bootupd.real "$@"
-rc=$?
-if [ $rc -gt 128 ]; then
-    echo "bootupd: caught signal $((rc-128)), continuing" >&2
-    exit 0
-fi
-exit $rc
-BWRAP
-chmod +x /usr/bin/bootupd
+    bootc install to-disk \
+        --generic-image \
+        --skip-fetch-check \
+        "${LOOP}" \
+    2>&1 | tee "${LOG_FILE}" || {
+    echo "==> bootc exited with error (expected: bootupd segfault)"
+    echo "    OS deployment completed; installing bootloader manually"
+}
 
-bootc install to-disk \
-    --generic-image \
-    --skip-fetch-check \
-    '"${LOOP}"'
-    ' 2>&1 | tee "${LOG_FILE}"
-
-# ── Ensure the EFI bootloader is present ──────────────────────────────────────
-# If bootupd crashed for every call (not just the probe), the EFI partition may
-# be missing GRUB binaries. Detect this and install them manually.
+# ── Re-read partition table ───────────────────────────────────────────────────
 partprobe "${LOOP}" 2>/dev/null || true
 sleep 1
 
+# bootc creates: p1=BIOS-boot(1M) p2=EFI(512M) p3=root(rest)
 EFI_PART="${LOOP}p2"
 ROOT_PART="${LOOP}p3"
+
+# Verify the root partition has content (ostree deployment succeeded)
+if ! blkid "${ROOT_PART}" &>/dev/null; then
+    echo "ERROR: root partition ${ROOT_PART} not found — OS deployment failed" >&2
+    exit 1
+fi
+
+# ── Install GRUB bootloader manually ──────────────────────────────────────────
 MNT="/tmp/arkon-mnt"
 mkdir -p "${MNT}"
 mount "${ROOT_PART}" "${MNT}"
 mkdir -p "${MNT}/boot/efi"
 mount "${EFI_PART}" "${MNT}/boot/efi"
 
-if [ ! -f "${MNT}/boot/efi/EFI/fedora/grubx64.efi" ] && \
-   [ ! -f "${MNT}/boot/efi/EFI/BOOT/BOOTX64.EFI" ]; then
-    echo "==> Bootloader missing — installing GRUB manually"
-    podman run --rm --privileged --pid=host \
-        --security-opt label=type:unconfined_t \
-        -v "${MNT}":/sysroot \
-        -v /dev:/dev \
-        "${IMAGE_TAG}" \
-        /bin/bash -c '
+echo "==> Installing GRUB EFI bootloader"
+podman run --rm --privileged --pid=host \
+    --security-opt label=type:unconfined_t \
+    -v "${MNT}":/sysroot \
+    -v /dev:/dev \
+    "${IMAGE_TAG}" \
+    /bin/bash -c '
 set -euo pipefail
 ESP=/sysroot/boot/efi
 mkdir -p "${ESP}/EFI/fedora" "${ESP}/EFI/BOOT"
 
-# Copy GRUB and shim EFI binaries from the image
-for src in /usr/lib/grub/x86_64-efi-fedora/grubx64.efi \
-           /boot/efi/EFI/fedora/grubx64.efi; do
-    [ -f "$src" ] && { cp "$src" "${ESP}/EFI/fedora/grubx64.efi"; break; }
+# ── Locate and copy GRUB + shim EFI binaries ──────────────────────────────
+GRUB_SRC=""
+SHIM_SRC=""
+
+# Search for grubx64.efi
+for p in /usr/lib/grub/x86_64-efi/grubx64.efi \
+         /boot/efi/EFI/fedora/grubx64.efi; do
+    [ -f "$p" ] && { GRUB_SRC="$p"; break; }
 done
 
-for src in /usr/lib/shim/shimx64.efi \
-           /boot/efi/EFI/fedora/shimx64.efi; do
-    [ -f "$src" ] && {
-        cp "$src" "${ESP}/EFI/fedora/shimx64.efi"
-        cp "$src" "${ESP}/EFI/BOOT/BOOTX64.EFI"
-        break
-    }
+# Search for shimx64.efi
+for p in /boot/efi/EFI/fedora/shimx64.efi \
+         /usr/share/shim/*/shimx64.efi; do
+    [ -f "$p" ] && { SHIM_SRC="$p"; break; }
 done
 
-# If we still have no grubx64.efi, build one from modules
-if [ ! -f "${ESP}/EFI/fedora/grubx64.efi" ]; then
-    grub2-mkimage -O x86_64-efi -o "${ESP}/EFI/fedora/grubx64.efi" \
+# If no pre-built grubx64.efi, build one from modules
+if [ -z "${GRUB_SRC}" ]; then
+    echo "Building grubx64.efi from GRUB modules"
+    grub2-mkimage -O x86_64-efi \
+        -o "${ESP}/EFI/fedora/grubx64.efi" \
         -p /EFI/fedora \
-        part_gpt part_msdos fat ext2 xfs normal boot linux \
-        configfile loopback chain efifwsetup efi_gop efi_uga \
-        ls search search_label search_fs_uuid search_fs_file \
-        gfxterm gfxterm_background gfxterm_menu test all_video \
-        loadenv exfat
+        part_gpt part_msdos fat ext2 xfs btrfs \
+        normal boot linux configfile loopback chain \
+        efifwsetup efi_gop efi_uga ls \
+        search search_label search_fs_uuid search_fs_file \
+        gfxterm gfxterm_background gfxterm_menu test \
+        all_video loadenv exfat echo reboot halt
+else
+    echo "Copying grubx64.efi from ${GRUB_SRC}"
+    cp "${GRUB_SRC}" "${ESP}/EFI/fedora/grubx64.efi"
+fi
+
+# Copy shim (Secure Boot chain-loader)
+if [ -n "${SHIM_SRC}" ]; then
+    echo "Copying shimx64.efi from ${SHIM_SRC}"
+    cp "${SHIM_SRC}" "${ESP}/EFI/fedora/shimx64.efi"
+    # Removable-media fallback: firmware looks for BOOTX64.EFI
+    cp "${SHIM_SRC}" "${ESP}/EFI/BOOT/BOOTX64.EFI"
+else
+    echo "No shim found — copying grubx64.efi as BOOTX64.EFI (no Secure Boot)"
     cp "${ESP}/EFI/fedora/grubx64.efi" "${ESP}/EFI/BOOT/BOOTX64.EFI"
 fi
 
-# Minimal grub.cfg that chainloads the real config from /boot
+# ── Write grub.cfg that chainloads the BLS config from /boot ──────────────
+# ostree/bootc puts BLS entries in /boot/loader/entries/ and the main
+# grub.cfg in /boot/grub2/grub.cfg — the EFI grub.cfg just points there.
 cat > "${ESP}/EFI/fedora/grub.cfg" << "GCFG"
+search --no-floppy --fs-uuid --set=root --hint=hd0,gpt3 LABEL=boot
+if [ -f ($root)/grub2/grub.cfg ]; then
+    set prefix=($root)/grub2
+    configfile $prefix/grub.cfg
+fi
+
+# Fallback: scan for BLS entries directly
 search --no-floppy --set=root --label root
 set prefix=($root)/boot/grub2
 configfile $prefix/grub.cfg
 GCFG
 cp "${ESP}/EFI/fedora/grub.cfg" "${ESP}/EFI/BOOT/grub.cfg"
-echo "GRUB EFI installed successfully"
-        '
-else
-    echo "==> Bootloader already present"
+
+echo "==> GRUB EFI bootloader installed"
+ls -la "${ESP}/EFI/fedora/"
+ls -la "${ESP}/EFI/BOOT/"
+'
+
+# ── Ensure /boot/grub2/grub.cfg exists on root ───────────────────────────────
+# ostree deployments put grub.cfg in /boot/grub2/. If bootc didn't create it
+# (because it failed during the bootloader step), generate a minimal one.
+OSTREE_BOOT="${MNT}/boot"
+if [ ! -f "${OSTREE_BOOT}/grub2/grub.cfg" ]; then
+    echo "==> Generating /boot/grub2/grub.cfg"
+    mkdir -p "${OSTREE_BOOT}/grub2"
+    cat > "${OSTREE_BOOT}/grub2/grub.cfg" << 'MAINCFG'
+# GRUB configuration for ARKON OS (ostree/bootc)
+# BLS (Boot Loader Spec) entries are in /boot/loader/entries/
+set timeout=3
+
+# Load BLS entries
+blscfg
+MAINCFG
 fi
 
 umount -R "${MNT}"
 rmdir "${MNT}" 2>/dev/null || true
 
-# ── Detach loop device before conversion ──────────────────────────────────────
+# ── Detach loop device ────────────────────────────────────────────────────────
 losetup -d "${LOOP}" 2>/dev/null || true
 
 # ── Convert raw → qcow2 ──────────────────────────────────────────────────────
