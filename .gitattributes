@@ -10,8 +10,15 @@ build/scripts/**   text eol=lf
 *.qml              text eol=lf
 *.css              text eol=lf
 *.toml             text eol=lf
+*.svg              text eol=lf
 
 # Container and Rust source
 Containerfile      text eol=lf
 Dockerfile         text eol=lf
 *.rs               text eol=lf
+
+# Binary assets — last match wins, so these override the rootfs text rule
+*.png              binary
+*.gif              binary
+*.jpg              binary
+*.ico              binary

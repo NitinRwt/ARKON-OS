@@ -44,12 +44,12 @@ Rectangle {
             spacing: 18
             width: parent.width - 56
 
-            // ── ARKON icon mark ──
+            // ── ARKON knight emblem ──
             Image {
                 Layout.alignment: Qt.AlignHCenter
-                source: "arkon-mark.svg"
-                width: 72
-                height: 72
+                source: "arkon-knight.png"
+                width: 96
+                height: 96
                 fillMode: Image.PreserveAspectFit
                 smooth: true
                 antialiasing: true

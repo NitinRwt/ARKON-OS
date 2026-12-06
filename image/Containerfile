@@ -98,11 +98,9 @@ RUN find /etc/pam.d /etc/sddm.conf.d /etc/skel \
 # Make session launcher executable
 RUN chmod +x /usr/bin/arkon-session
 
-# Convert SVG logo to PNG for Plymouth (Plymouth script module needs raster img)
-RUN rsvg-convert -w 400 -h 120 \
-    /usr/share/plymouth/themes/arkon/logo.svg \
-    -o /usr/share/plymouth/themes/arkon/logo.png \
-    && rm /usr/share/plymouth/themes/arkon/logo.svg
+# Plymouth uses knight.png directly (raster, no SVG conversion needed).
+# Clean up the old logo SVG if it exists.
+RUN rm -f /usr/share/plymouth/themes/arkon/logo.svg
 
 # Register and activate ARKON Plymouth theme.
 RUN plymouth-set-default-theme arkon

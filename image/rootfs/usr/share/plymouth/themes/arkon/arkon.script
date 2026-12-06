@@ -1,8 +1,8 @@
 // ARKON OS Plymouth boot animation v2
 //
 // Layout:
-//   - Geometric hex-A wordmark (logo.png) centred slightly above mid-screen
-//   - 12 orbit dots rotating around logo centre at r=120
+//   - Knight emblem (knight.png) centred slightly above mid-screen
+//   - 12 orbit dots rotating around logo centre at r=160
 //   - 16-segment dot-bar progress indicator below
 //   All elements fade in over the first ~70 ticks (~1.1 s at 60 Hz).
 
@@ -16,25 +16,25 @@ cy = H / 2;
 
 // ── Logo ────────────────────────────────────────────────────────────────────
 
-logo_image  = Image("logo.png");
+logo_image  = Image("knight.png");
 logo_w      = logo_image.GetWidth();
 logo_h      = logo_image.GetHeight();
 logo_sprite = Sprite(logo_image);
 logo_sprite.SetX(cx - logo_w / 2);
-logo_sprite.SetY(cy - logo_h / 2 - 60);
+logo_sprite.SetY(cy - logo_h / 2 - 40);
 logo_sprite.SetOpacity(0);
 logo_sprite.SetZ(10);
 
 // Centre point of the logo image (orbit anchor)
 logo_cx = cx;
-logo_cy = cy - 60;
+logo_cy = cy - 40;
 
 // ── Orbit dots ──────────────────────────────────────────────────────────────
 // 12 dots on a circle of radius 120 around the logo centre.
 // They rotate as a unit; opacity tapers from head (bright) to tail (dim).
 
 orbit_n = 12;
-orbit_r = 120;
+orbit_r = 160;
 
 // dot 0
 od0_img = Image.CreateAt(6, 6);
