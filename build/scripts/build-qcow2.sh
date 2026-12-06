@@ -109,17 +109,22 @@ mkdir -p "${ESP}/EFI/fedora" "${ESP}/EFI/BOOT"
 GRUB_SRC=""
 SHIM_SRC=""
 
-# Search for grubx64.efi
-for p in /usr/lib/grub/x86_64-efi/grubx64.efi \
-         /boot/efi/EFI/fedora/grubx64.efi; do
+# Search for grubx64.efi (Fedora puts it in /boot/efi/ via grub2-efi-x64)
+for p in /boot/efi/EFI/fedora/grubx64.efi \
+         /usr/lib/grub/x86_64-efi/grubx64.efi; do
     [ -f "$p" ] && { GRUB_SRC="$p"; break; }
 done
 
-# Search for shimx64.efi
+# Search for shimx64.efi (Fedora puts it in /boot/efi/ via shim-x64)
 for p in /boot/efi/EFI/fedora/shimx64.efi \
+         /boot/efi/EFI/BOOT/BOOTX64.EFI \
          /usr/share/shim/*/shimx64.efi; do
     [ -f "$p" ] && { SHIM_SRC="$p"; break; }
 done
+
+echo "GRUB search: GRUB_SRC=${GRUB_SRC:-not found} SHIM_SRC=${SHIM_SRC:-not found}"
+echo "Available in /boot/efi/EFI/:" && ls -laR /boot/efi/EFI/ 2>/dev/null || true
+echo "Available in /usr/lib/grub/:" && ls /usr/lib/grub/ 2>/dev/null || true
 
 # If no pre-built grubx64.efi, build one from modules
 if [ -z "${GRUB_SRC}" ]; then
